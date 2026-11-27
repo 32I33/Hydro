@@ -10,9 +10,10 @@
 {%- endmacro -%}
 
 {#- 顶栏只展示这几项，其余（记录/排名/管理域/控制面板）收进用户下拉，避免顶栏过长 -#}
-{% set axBarItems = ['homepage', 'problem_main', 'training_main', 'contest_main', 'homework_main'] %}
-{#- 学园开关：关闭时隐藏 训练 / 比赛 / 功课 -#}
-{% set axAcademyItems = ['training_main', 'contest_main', 'homework_main'] %}
+{#- 用户要求：比赛 / 功课 从顶栏剔除（入口仍可从用户下拉与控制面板进） -#}
+{% set axBarItems = ['homepage', 'problem_main', 'training_main'] %}
+{#- 学园开关：关闭时隐藏 训练 -#}
+{% set axAcademyItems = ['training_main'] %}
 {% set axLabels = {
   'homepage': '首页',
   'problem_main': '题库',
@@ -29,8 +30,14 @@
 {% set axUdLabels = {
   'ai_coach_chat': 'AI 智能助教',
   'ai_coach_growth': '成长档案',
+  'ai_coach_reports_page': '日报 / 周报',
   'ai_coach_admin_page': 'AI 助教后台'
 } %}
+{#- 插件页面把 page_name 写成了中文标题，按路径判断当前页才能点亮顶栏 -#}
+{% set axPath = handler.request.path or '' %}
+{% set axOnGrowth = axPath.indexOf('/ai-coach/growth') >= 0 %}
+{% set axOnChat = axPath.indexOf('/ai-coach/chat') >= 0 %}
+{% set axOnReports = axPath.indexOf('/ai-coach/reports') >= 0 %}
 
 <nav class="nav slideout-menu" id="menu">
   <div class="ax-nav">
@@ -51,10 +58,13 @@
         {% endif %}
       {%- endfor -%}
       <li class="nav__list-item">
-        <a href="/ai-coach/chat" class="nav__item{% if page_name.startsWith('ai_coach_chat') %} nav--active{% endif %}">AI 智能助教</a>
+        <a href="{{ url('ai_coach_chat_page') }}" class="nav__item{% if axOnChat %} nav--active{% endif %}">AI 智能助教</a>
       </li>
       <li class="nav__list-item">
-        <a href="/ai-coach/growth" class="nav__item{% if page_name.startsWith('ai_coach_growth') %} nav--active{% endif %}">成长档案</a>
+        <a href="{{ url('ai_coach_growth') }}" class="nav__item{% if axOnGrowth %} nav--active{% endif %}">成长档案</a>
+      </li>
+      <li class="nav__list-item">
+        <a href="{{ url('ai_coach_reports_page') }}" class="nav__item{% if axOnReports %} nav--active{% endif %}">日报 / 周报</a>
       </li>
     </ol>
 
@@ -89,7 +99,7 @@
           </li>
           <li class="menu__item">
             <a href="/record?uid={{ handler.user._id }}" class="menu__link">
-              <span class="icon icon-history"></span> {{ _('My Submissions') }}
+              <span class="icon icon-file"></span> {{ _('My Submissions') }}
               <span class="menu__meta menu__meta--pill">{{ handler.user.nAccept or 0 }} AC</span>
             </a>
           </li>
@@ -103,12 +113,12 @@
 
           <li class="menu__item">
             <a href="/record" class="menu__link">
-              <span class="icon icon-list"></span> {{ axLabels['record_main'] }}
+              <span class="icon icon-schedule"></span> {{ axLabels['record_main'] }}
             </a>
           </li>
           <li class="menu__item">
             <a href="/ranking" class="menu__link">
-              <span class="icon icon-ranking"></span> {{ axLabels['ranking'] }}
+              <span class="icon icon-award"></span> {{ axLabels['ranking'] }}
             </a>
           </li>
           {% if handler.user.hasPriv(PRIV.PRIV_EDIT_DOMAIN) %}
@@ -150,7 +160,16 @@
           <li class="menu__item nojs--hide">
             {% set args = (item.args(handler) if typeof(item.args)=='function' else item.args) or {} %}
             <a href="{{ url(item.name, args) }}" class="menu__link">
-              <span class="icon icon-{{ args.icon }}"></span> {{ axUdLabels[item.name] or _(args.displayName or item.name) }}
+              {%- if item.name == 'ai_coach_chat' -%}
+                <img class="ax-user-menu__icon" src="/components/navigation/aicoj-mascot-128.png" width="20" height="20" style="width:20px;height:20px" alt="">
+              {%- elif item.name == 'ai_coach_growth' -%}
+                <span class="icon icon-statistics"></span>
+              {%- elif item.name == 'ai_coach_reports_page' -%}
+                <span class="icon icon-schedule"></span>
+              {%- else -%}
+                <span class="icon icon-{{ args.icon }}"></span>
+              {%- endif -%}
+              {{ axUdLabels[item.name] or _(args.displayName or item.name) }}
             </a>
           </li>
           {% endif %}{%- endfor -%}
@@ -172,3 +191,187 @@
     </ol>
   </div>
 </nav>
+
+{#- 全局控件统一：把原生 <select> 换成像素街机风的自绘下拉。
+    原生下拉展开面板（截图里的蓝底选中项）没法用 CSS 改，只能自己画。
+    select 本体保留在 DOM 里，表单提交与 change 事件都不受影响。 -#}
+<script>
+(function () {
+  'use strict';
+  if (window.axSelectEnhanced) return;
+  window.axSelectEnhanced = true;
+
+  function syncLabel(sel, btn, pop) {
+    var opt = sel.options[sel.selectedIndex];
+    btn.firstChild.nodeValue = opt ? opt.text : '';
+    if (pop) {
+      Array.prototype.forEach.call(pop.querySelectorAll('.ax-sel__opt'), function (o) {
+        o.classList.toggle('is-on', o.getAttribute('data-value') === sel.value);
+      });
+    }
+  }
+
+  function closeAll(except) {
+    Array.prototype.forEach.call(document.querySelectorAll('.ax-sel.is-open'), function (w) {
+      if (w === except) return;
+      w.classList.remove('is-open');
+      var pop = w.querySelector('.ax-sel__pop');
+      var btn = w.querySelector('.ax-sel__btn');
+      if (pop) pop.hidden = true;
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function enhance(sel) {
+    if (sel.dataset.axSelEnhanced) return;
+    if (sel.multiple || sel.size > 1) return;
+    if (sel.options.length < 2) return;
+    var style = window.getComputedStyle(sel);
+    if (style.display === 'none' || style.visibility === 'hidden') return;
+    // 语言选择器等由 Hydro 自己的组件接管，别再包一层
+    if (sel.id && sel.id.indexOf('codelang') >= 0) return;
+    sel.dataset.axSelEnhanced = '1';
+
+    var wrap = document.createElement('span');
+    wrap.className = 'ax-sel';
+    // 表单里的 select 常被 Foundation 设成 width:100%，包装层也照抄宽度，避免布局缩水
+    if (style.display === 'block' && /^\d+(\.\d+)?px$/.test(style.width || '')) {
+      wrap.style.width = style.width;
+      wrap.style.maxWidth = '100%';
+    }
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ax-sel__btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.appendChild(document.createTextNode(''));
+    var arrow = document.createElement('i');
+    arrow.className = 'ax-sel__arrow';
+    btn.appendChild(arrow);
+    btn.disabled = !!sel.disabled;
+    wrap.appendChild(btn);
+
+    var pop = document.createElement('div');
+    pop.className = 'ax-sel__pop';
+    pop.hidden = true;
+    pop.setAttribute('role', 'listbox');
+    wrap.appendChild(pop);
+
+    Array.prototype.forEach.call(sel.options, function (opt) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'ax-sel__opt' + (opt.selected ? ' is-on' : '');
+      item.setAttribute('data-value', opt.value);
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', opt.selected ? 'true' : 'false');
+      item.textContent = opt.text;
+      item.disabled = opt.disabled;
+      item.addEventListener('click', function () {
+        if (opt.disabled) return;
+        sel.value = opt.value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        closeAll();
+        btn.focus();
+      });
+      pop.appendChild(item);
+    });
+
+    syncLabel(sel, btn, pop);
+
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var willOpen = pop.hidden;
+      closeAll(wrap);
+      pop.hidden = !willOpen;
+      wrap.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen) {
+        var on = pop.querySelector('.ax-sel__opt.is-on');
+        if (on) setTimeout(function () { on.focus(); }, 0);
+      }
+    });
+
+    btn.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { closeAll(); btn.focus(); }
+      if (ev.key === 'ArrowDown' || ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        pop.hidden = false;
+        wrap.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        var on = pop.querySelector('.ax-sel__opt.is-on') || pop.querySelector('.ax-sel__opt');
+        if (on) on.focus();
+      }
+    });
+
+    pop.addEventListener('keydown', function (ev) {
+      var items = Array.prototype.slice.call(pop.querySelectorAll('.ax-sel__opt:not([disabled])'));
+      var idx = items.indexOf(document.activeElement);
+      if (ev.key === 'Escape') { ev.preventDefault(); closeAll(); btn.focus(); return; }
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); (items[idx + 1] || items[0]).focus(); }
+      if (ev.key === 'ArrowUp') { ev.preventDefault(); (items[idx - 1] || items[items.length - 1]).focus(); }
+    });
+
+    // 外部脚本改 value 时同步按钮文字
+    sel.addEventListener('change', function () { syncLabel(sel, btn, pop); });
+    // 原 select 被隐藏/移除时保持外观一致
+    var mo = new MutationObserver(function () {
+      if (!sel.isConnected) { wrap.remove(); mo.disconnect(); }
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  function scan() {
+    Array.prototype.forEach.call(document.querySelectorAll('select'), enhance);
+  }
+
+  document.addEventListener('click', function () { closeAll(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
+  else setTimeout(scan, 0);
+})();
+
+/* 全局轻量代码高亮：找茬道场、成长页证据、AI 诊断行定位共用。
+   只做词法着色（关键字/字符串/数字/注释/预处理），不引第三方库，
+   所有原始文本先 escape，再包 span，避免把代码当 HTML 执行。 */
+(function () {
+  'use strict';
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+  var CPP_KW = ('alignas alignof and asm auto bool break case catch char class const constexpr continue '
+    + 'decltype default delete do double else enum explicit export extern false float for friend goto if inline int '
+    + 'long mutable namespace new noexcept nullptr operator or private protected public register return short signed '
+    + 'sizeof static struct switch template this throw true try typedef typename union unsigned using virtual void '
+    + 'volatile while include define ifdef ifndef endif cin cout cerr endl std string vector map set pair sort max '
+    + 'min swap size push_back begin end first second ios sync_with_stdio tie memset').split(' ');
+  var PY_KW = ('and as assert async await break class continue def del elif else except False finally for from global '
+    + 'if import in is lambda None nonlocal not or pass raise return True try while with yield print len range int str '
+    + 'float list dict set tuple input sum min max abs sorted enumerate zip map filter').split(' ');
+  window.axHighlightCode = function (code, lang) {
+    var kw = (lang === 'py' || lang === 'python') ? PY_KW : CPP_KW;
+    var isPy = lang === 'py' || lang === 'python';
+    var re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/g;
+    var out = '';
+    var last = 0;
+    var m;
+    while ((m = re.exec(code)) !== null) {
+      out += esc(code.slice(last, m.index));
+      var t = m[0];
+      var cls = '';
+      if (t.slice(0, 2) === '//' || t.slice(0, 2) === '/*' || (isPy && t.charAt(0) === '#')) cls = 'com';
+      else if (t.charAt(0) === '#') cls = 'pre';
+      else if (t.charAt(0) === '"' || t.charAt(0) === "'") cls = 'str';
+      else if (/^\d/.test(t)) cls = 'num';
+      else if (kw.indexOf(t) >= 0) cls = 'kw';
+      out += cls ? '<span class="ax-hl-' + cls + '">' + esc(t) + '</span>' : esc(t);
+      last = m.index + t.length;
+    }
+    out += esc(code.slice(last));
+    return out;
+  };
+})();
+</script>
