@@ -96,7 +96,8 @@ html body .ax-brand__sub {
 html body .ax-nav__items {
   display: flex;
   align-items: center;
-  gap: 2px;
+  /* 原来 2px：激活项的 3px 硬阴影会直接压到右边一项，看起来像贴在一起 */
+  gap: 8px;
   margin: 0 0 0 18px;
   padding: 0;
   float: none;

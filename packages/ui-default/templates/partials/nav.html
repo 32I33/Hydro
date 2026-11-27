@@ -10,22 +10,19 @@
 {%- endmacro -%}
 
 {#- 顶栏只展示这几项，其余（记录/排名/管理域/控制面板）收进用户下拉，避免顶栏过长 -#}
-{#- 用户要求：比赛 / 功课 从顶栏剔除（入口仍可从用户下拉与控制面板进） -#}
-{% set axBarItems = ['homepage', 'problem_main', 'training_main'] %}
-{#- 学园开关：关闭时隐藏 训练 -#}
-{% set axAcademyItems = ['training_main'] %}
+{#- 训练是训练营（DAG 关卡），容器太大；顶栏改用轻量的「今日习题」（AI 每日题单）。 -#}
+{% set axBarItems = ['homepage', 'problem_main'] %}
 {% set axLabels = {
   'homepage': '首页',
   'problem_main': '题库',
   'training_main': '训练',
   'contest_main': '比赛',
-  'homework_main': '功课',
+  'homework_main': '作业',
   'record_main': '记录',
   'ranking': '排名',
   'domain_dashboard': '管理域',
   'manage_dashboard': '控制面板'
 } %}
-{% set axAcademyOn = model.system.get('ui-default.academyMode') != false %}
 {#- 插件注入到用户下拉的节点没有中文名，这里补一层映射 -#}
 {% set axUdLabels = {
   'ai_coach_chat': 'AI 智能助教',
@@ -38,6 +35,7 @@
 {% set axOnGrowth = axPath.indexOf('/ai-coach/growth') >= 0 %}
 {% set axOnChat = axPath.indexOf('/ai-coach/chat') >= 0 %}
 {% set axOnReports = axPath.indexOf('/ai-coach/reports') >= 0 %}
+{% set axOnPlan = axPath.indexOf('/ai-coach/plan') >= 0 %}
 
 <nav class="nav slideout-menu" id="menu">
   <div class="ax-nav">
@@ -52,11 +50,12 @@
     <ol class="nav__list nav__list--main ax-nav__items">
       {%- for item in overrideNav|default(ui.getNodes('Nav')) -%}
         {% if item.checker(handler) and item.name in axBarItems %}
-          {% if axAcademyOn or not (item.name in axAcademyItems) %}
-            {{ nav_item(item, axLabels[item.name]) }}
-          {% endif %}
+          {{ nav_item(item, axLabels[item.name]) }}
         {% endif %}
       {%- endfor -%}
+      <li class="nav__list-item">
+        <a href="{{ url('ai_coach_plan_page') }}" class="nav__item{% if axOnPlan %} nav--active{% endif %}">今日习题</a>
+      </li>
       <li class="nav__list-item">
         <a href="{{ url('ai_coach_chat_page') }}" class="nav__item{% if axOnChat %} nav--active{% endif %}">AI 智能助教</a>
       </li>
@@ -234,8 +233,10 @@
 
     var wrap = document.createElement('span');
     wrap.className = 'ax-sel';
-    // 表单里的 select 常被 Foundation 设成 width:100%，包装层也照抄宽度，避免布局缩水
-    if (style.display === 'block' && /^\d+(\.\d+)?px$/.test(style.width || '')) {
+    // 表单里的 select 常被 Foundation 设成 width:100%，包装层也照抄宽度，避免布局缩水。
+    // 搜索条的排序下拉是 width:auto，照抄 69px 会把按钮文字和箭头挤出去 —— 跳过。
+    var autoWidth = sel.classList && sel.classList.contains('ax-search__sort');
+    if (!autoWidth && style.display === 'block' && /^\d+(\.\d+)?px$/.test(style.width || '')) {
       wrap.style.width = style.width;
       wrap.style.maxWidth = '100%';
     }
@@ -280,6 +281,16 @@
     });
 
     syncLabel(sel, btn, pop);
+    // 保险：如果包装层比按钮实际内容窄（文字+箭头溢出），按内容撑开，
+    // 避免箭头压到旁边的「搜索」按钮上。
+    setTimeout(function () {
+      if (!wrap.isConnected) return;
+      var need = btn.scrollWidth;
+      if (need > wrap.clientWidth + 1) {
+        wrap.style.width = need + 'px';
+        wrap.style.maxWidth = '100%';
+      }
+    }, 0);
 
     btn.addEventListener('click', function (ev) {
       ev.stopPropagation();

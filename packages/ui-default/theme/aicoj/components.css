@@ -857,6 +857,71 @@ html body .ax-ai [hidden] {
   display: none !important;
 }
 
+/* -----------------------------------------------------------------
+ * 清掉 Hydro 默认主题残留的蓝色 / 粉色强调色
+ *
+ * 典型位置：题库右侧「分类」筛选（top-level tag 的 hover 会变成 #5f9fd6 蓝，
+ * 子分类弹层也是同一套 class）、正文链接 hover 的蓝字。
+ * 全部换成主题的橙/浅橙；语义色（note/warn）保持不动。
+ * ----------------------------------------------------------------- */
+html body .widget--category-filter__tag {
+  color: var(--ax-ink);
+}
+html body .widget--category-filter__tag:hover {
+  color: var(--ax-ink);
+  background: var(--ax-primary-soft);
+  text-decoration: none;
+}
+html body .widget--category-filter__tag.selected {
+  color: #fff;
+  background: var(--ax-primary-bright);
+}
+html body .widget--category-filter__drop {
+  background: var(--ax-surface);
+  border: 2px solid var(--ax-line);
+  box-shadow: var(--ax-shadow-3);
+}
+html body .widget--category-filter__drop:before {
+  border-top-color: var(--ax-surface);
+  border-left-color: var(--ax-surface);
+}
+html body .typo a:hover:not(.typo-a),
+html body .typo .link:hover:not(.typo-a),
+html body .typo-a:hover {
+  color: var(--ax-primary);
+}
+
+/* 其余仍在用默认蓝 #5f9fd6 的交互态：统一收口到主题浅橙/橙。 */
+html body .contest-tag:hover,
+html body .discussion-node-tag:hover,
+html body .problem__tag-link:hover,
+html body .pager__item.link:hover,
+html body .section__tab-header-item:hover,
+html body .dczcomments__operations a:hover,
+html body .collapsible-content .collapsible-toggle__link,
+html body .reactions .reaction:hover,
+html body .reactions .reaction.active {
+  background: var(--ax-primary-soft);
+  color: var(--ax-ink);
+  text-decoration: none;
+}
+html body .search-tag__item.selected,
+html body .category-filter__header .list .list__item.selected {
+  background: var(--ax-primary-bright);
+  color: #fff;
+}
+html body .calendar__header button:hover {
+  color: var(--ax-primary);
+}
+html body blockquote.note {
+  border-color: var(--ax-green);
+  background: var(--ax-surface-2);
+  color: var(--ax-ink-soft);
+}
+html body blockquote.note:before {
+  color: var(--ax-green);
+}
+
 /* 用户下拉里的机器人图标 */
 html body .ax-user-menu__icon {
   width: 20px;
