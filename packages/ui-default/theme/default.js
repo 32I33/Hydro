@@ -24,7 +24,8 @@ import 'vj/misc/section.styl';
 import 'vj/misc/nothing.styl';
 import 'vj/components/editor/cmeditor.styl';
 import './dark.styl';
-import './squady.css';
+// AICOJ 是线上主题：Squady 深色皮肤（含 125 处 !important）会压过 AICOJ 的纸白底，
+// 导致全站变黑、按钮变紫。保留文件给 squadytheme-ui 分支使用，主线不引入。
 import './bp6-compat.css';
 // AICOJ · Pixel Arcade 主题层（必须在 dark.styl 之后，选择器自带 html body 前缀以压过页面样式）
 import './aicoj/tokens.css';
