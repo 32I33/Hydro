@@ -87,9 +87,20 @@ const page = new NamedPage(['problem_submit', 'contest_detail_problem_submit', '
   const code = document.querySelector('textarea[name="code"]') as HTMLTextAreaElement | null;
   if (!code) return;
   const select = document.querySelector('[name="lang"]') as HTMLSelectElement | null;
-  const selected = select?.value || UserContext.codeLang || 'cpp';
+
+  // 语言解析要**先看可见下拉**：隐藏的 [name="lang"] 是服务端按用户偏好渲染的，
+  // 偏好可能是平台已下线的语言（例如 bash），直接拿它会建出 plaintext 模型 ——
+  // 表现就是「默认显示 C++，代码却一点颜色都没有」。
+  const langHost = document.getElementById('codelang-selector');
+  const visibleSelects = () => (langHost ? (Array.from(langHost.querySelectorAll('select')) as HTMLSelectElement[]) : []);
+  const currentKey = () => {
+    const sels = visibleSelects();
+    if (sels.length >= 2) return `${sels[0].value}.${sels[1].value}`;
+    return sels[0]?.value || select?.value || UserContext.codeLang || 'cpp';
+  };
+  const initialKey = currentKey();
   const editor = new Editor($(code), {
-    language: monacoLangOf(selected),
+    language: monacoLangOf(initialKey),
     autoResize: false,
     autoLayout: true,
     lineNumbers: 'on',
@@ -100,15 +111,8 @@ const page = new NamedPage(['problem_submit', 'contest_detail_problem_submit', '
   // 切语言：把当前 model 的 languageId 一起换掉，否则高亮会停在打开页面时的语言上。
   // 注意：真正可见的下拉是 React 组件（没有 name），它稍后才把值写回 [name="lang"]，
   // 所以这里直接读可见下拉，不依赖那个隐藏 select 的时机。
-  const langHost = document.getElementById('codelang-selector');
   if (select && langHost) {
-    const visibleSelects = () => Array.from(langHost.querySelectorAll('select')) as HTMLSelectElement[];
-    const currentKey = () => {
-      const sels = visibleSelects();
-      if (sels.length >= 2) return `${sels[0].value}.${sels[1].value}`;
-      return sels[0]?.value || select.value;
-    };
-    let lastLang = monacoLangOf(currentKey());
+    let lastLang = monacoLangOf(initialKey);
     const applyLang = async () => {
       const next = monacoLangOf(currentKey());
       if (next === lastLang) return;
@@ -126,6 +130,10 @@ const page = new NamedPage(['problem_submit', 'contest_detail_problem_submit', '
     langHost.addEventListener('change', () => {
       setTimeout(applyLang, 30);
     });
+    // 可见下拉/隐藏 select 可能在编辑器建好之后才被其它脚本修正（例如只保留
+    // C++/Python 的过滤器把 bash 拨回 cc）。这里对齐一次，避免模型停留在 plaintext。
+    setTimeout(applyLang, 60);
+    setTimeout(applyLang, 500);
   }
 });
 
