@@ -10,7 +10,7 @@
 {%- endmacro -%}
 
 {#- 顶栏只展示这几项，其余（记录/排名/管理域/控制面板）收进用户下拉，避免顶栏过长 -#}
-{#- 训练是训练营（DAG 关卡），容器太大；顶栏改用轻量的「今日习题」（AI 每日题单）。 -#}
+{#- 训练是训练营（DAG 关卡），容器太大；顶栏只保留首页/题库等轻量入口。 -#}
 {% set axBarItems = ['homepage', 'problem_main'] %}
 {% set axLabels = {
   'homepage': '首页',
@@ -53,9 +53,6 @@
           {{ nav_item(item, axLabels[item.name]) }}
         {% endif %}
       {%- endfor -%}
-      <li class="nav__list-item">
-        <a href="{{ url('ai_coach_plan_page') }}" class="nav__item{% if axOnPlan %} nav--active{% endif %}">今日习题</a>
-      </li>
       <li class="nav__list-item">
         <a href="{{ url('ai_coach_chat_page') }}" class="nav__item{% if axOnChat %} nav--active{% endif %}">AI 智能助教</a>
       </li>
