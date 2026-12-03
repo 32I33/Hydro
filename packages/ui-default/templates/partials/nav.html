@@ -27,14 +27,12 @@
 {% set axUdLabels = {
   'ai_coach_chat': 'AI 智能助教',
   'ai_coach_growth': '成长档案',
-  'ai_coach_reports_page': '日报 / 周报',
   'ai_coach_admin_page': 'AI 助教后台'
 } %}
 {#- 插件页面把 page_name 写成了中文标题，按路径判断当前页才能点亮顶栏 -#}
 {% set axPath = handler.request.path or '' %}
 {% set axOnGrowth = axPath.indexOf('/ai-coach/growth') >= 0 %}
 {% set axOnChat = axPath.indexOf('/ai-coach/chat') >= 0 %}
-{% set axOnReports = axPath.indexOf('/ai-coach/reports') >= 0 %}
 {% set axOnPlan = axPath.indexOf('/ai-coach/plan') >= 0 %}
 
 <nav class="nav slideout-menu" id="menu">
@@ -58,9 +56,6 @@
       </li>
       <li class="nav__list-item">
         <a href="{{ url('ai_coach_growth') }}" class="nav__item{% if axOnGrowth %} nav--active{% endif %}">成长档案</a>
-      </li>
-      <li class="nav__list-item">
-        <a href="{{ url('ai_coach_reports_page') }}" class="nav__item{% if axOnReports %} nav--active{% endif %}">日报 / 周报</a>
       </li>
     </ol>
 
@@ -160,8 +155,6 @@
                 <img class="ax-user-menu__icon" src="/components/navigation/aicoj-mascot-128.png" width="20" height="20" style="width:20px;height:20px" alt="">
               {%- elif item.name == 'ai_coach_growth' -%}
                 <span class="icon icon-statistics"></span>
-              {%- elif item.name == 'ai_coach_reports_page' -%}
-                <span class="icon icon-schedule"></span>
               {%- else -%}
                 <span class="icon icon-{{ args.icon }}"></span>
               {%- endif -%}
