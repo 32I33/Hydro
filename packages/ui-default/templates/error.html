@@ -1,13 +1,35 @@
 {% extends "layout/basic.html" %}
 {% block content %}
+<style>
+  /* AICOJ：错误页不再用 Hydro 默认的蓝色 twd2 图标，统一换成像素小八。 */
+  .page--error .error__twd2 {
+    background: url('{{ UiContext.cdn_prefix }}components/navigation/aicoj-mascot-128.png') center / contain no-repeat !important;
+    width: 200px;
+    height: 200px;
+    image-rendering: pixelated;
+  }
+  .page--error .error__text-container h1 {
+    color: var(--ax-ink, #141b2d);
+    font-size: 2.2rem;
+  }
+  .page--error .error__text-container {
+    color: var(--ax-ink-2, #5c5348);
+  }
+</style>
 <div class="error__container clearfix">
   <div class="error__icon-container">
     <div class="error__twd2"></div>
   </div>
   <div class="error__text-container">
-    <h1>{{ _('Oops!') }}</h1>
+    <h1>哎呀，小八卡住了！</h1>
+    {% if error.name === 'NotFoundError' %}
+    <p>这个页面不存在，可能是链接写错了。回首页或题库再找找吧。</p>
+    {% elif error.name === 'NotLaunchedByPM2Error' %}
+    <p>这个管理页面没有在 PM2 里启动，暂时打不开。</p>
+    {% else %}
     <p>{{ _(error.message).formatFromArray(error.params) }}</p>
-    <p>{{ _('Technical Information') }}:</p>
+    {% endif %}
+    <p>技术信息（给老师看）：</p>
     <p>{{ _('Type') }}: {{ error.name }}</p>
     <p>{{ _('Arguments') }}:
       <ol>
