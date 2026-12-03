@@ -5,13 +5,14 @@ import { Binary } from 'mongodb';
 import Schema from 'schemastery';
 import type { Context } from '../context';
 import {
-    AuthOperationError, BadRequestError, BlacklistedError, BuiltinLoginError,
+    AuthOperationError, BadRequestError, BlacklistedError, BuiltinLoginError, CaptchaError,
     ForbiddenError, InvalidTokenError, NotFoundError,
     SystemError, UserFacingError,
     UserNotFoundError, ValidationError, VerifyPasswordError,
 } from '../error';
 import { TokenDoc, Udoc, User } from '../interface';
 import avatar from '../lib/avatar';
+import { generateCaptchaText, renderCaptchaSvg } from '../lib/captcha';
 import { sendMail } from '../lib/mail';
 import { verifyTFA } from '../lib/verifyTFA';
 import { PERM, PRIV, STATUS } from '../model/builtin';
@@ -47,6 +48,18 @@ async function successfulAuth(this: Handler, udoc: User) {
     }
 }
 
+class UserCaptchaHandler extends Handler {
+    noCheckPermView = true;
+
+    async get() {
+        // 答案只存 session；SVG 里只有旋转/噪点后的字符。
+        const text = generateCaptchaText();
+        this.session.captcha = { text, expires: Date.now() + 5 * 60_000 };
+        this.response.type = 'image/svg+xml';
+        this.response.body = renderCaptchaSvg(text);
+    }
+}
+
 class UserLoginHandler extends Handler {
     noCheckPermView = true;
 
@@ -72,12 +85,23 @@ class UserLoginHandler extends Handler {
     @param('redirect', Types.String, true)
     @param('tfa', Types.String, true)
     @param('authnChallenge', Types.String, true)
+    @param('captcha', Types.String, true)
     @param('judge', Types.Boolean, true)
     async post(
         domainId: string, uname: string, password: string, rememberme = false, redirect = '',
-        tfa = '', authnChallenge = '', judge = false,
+        tfa = '', authnChallenge = '', captcha = '', judge = false,
     ) {
         if (!judge && !system.get('server.login')) throw new BuiltinLoginError();
+        // 图形验证码：先验人机，再查用户，避免脚本直接打账号密码接口。
+        // judge=1 是判题机专用登录（需要 PRIV_JUDGE），没有浏览器，跳过验证码。
+        if (!judge) {
+            const expected = this.session.captcha;
+            const answer = String(captcha || '').trim().toUpperCase();
+            delete this.session.captcha;
+            if (!expected || expected.expires < Date.now() || !answer || answer !== expected.text) {
+                throw new CaptchaError();
+            }
+        }
         let udoc = await user.getByEmail(domainId, uname);
         udoc ||= await user.getByUname(domainId, uname);
         if (judge && !system.get('server.login') && !udoc?.hasPriv(PRIV.PRIV_JUDGE)) throw new BuiltinLoginError();
@@ -500,6 +524,7 @@ declare module '@hydrooj/framework' {
 
 export async function apply(ctx: Context) {
     ctx.Route('user_login', '/login', UserLoginHandler);
+    ctx.Route('user_captcha', '/login/captcha', UserCaptchaHandler);
     ctx.Route('user_oauth', '/oauth/:type/login', OauthHandler);
     ctx.Route('user_sudo', '/user/sudo', UserSudoHandler, PRIV.PRIV_USER_PROFILE);
     ctx.Route('user_tfa', '/user/tfa', UserTFAHandler);

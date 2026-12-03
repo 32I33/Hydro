@@ -18,6 +18,26 @@
         </label>
       </div></div>
       <div class="row"><div class="columns">
+        <label class="inverse material textbox">
+          验证码
+          <input name="captcha" type="text" autocomplete="off" maxlength="4" inputmode="text" style="text-transform:uppercase;" required>
+        </label>
+      </div></div>
+      <div class="row"><div class="columns" style="display:flex;align-items:center;gap:10px;margin-top:-6px;">
+        <img id="ax-login-captcha" src="{{ url('user_captcha') }}" alt="验证码" width="132" height="44" style="border:2px solid #fff;border-radius:3px;cursor:pointer;background:#fffaf0;">
+        <a href="javascript:;" id="ax-login-captcha-refresh" class="inverse" style="font-size:12px;opacity:.85;">看不清？换一张</a>
+      </div></div>
+      <script>
+      (function () {
+        var img = document.getElementById('ax-login-captcha');
+        var link = document.getElementById('ax-login-captcha-refresh');
+        if (!img) return;
+        function refresh() { img.src = '{{ url('user_captcha') }}?t=' + Date.now(); }
+        img.addEventListener('click', refresh);
+        if (link) link.addEventListener('click', refresh);
+      })();
+      </script>
+      <div class="row"><div class="columns">
         <label class="inverse material checkbox" style="color:#fff;">
           <input type="checkbox" name="rememberme" class="checkbox">{{ _('Remember me') }}
         </label>
