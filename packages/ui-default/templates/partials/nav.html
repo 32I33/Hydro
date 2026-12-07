@@ -52,7 +52,7 @@
         {% endif %}
       {%- endfor -%}
       <li class="nav__list-item">
-        <a href="{{ url('ai_coach_chat_page') }}" class="nav__item{% if axOnChat %} nav--active{% endif %}">AI 智能助教</a>
+        <a href="{{ url('ai_coach_chat_page') }}" class="nav__item{% if axOnChat %} nav--active{% endif %}" id="ax-nav-coach" style="position:relative;">AI 智能助教<span id="ax-nav-coach-dot" style="position:absolute;top:-6px;right:-12px;min-width:16px;height:16px;line-height:16px;padding:0 4px;border-radius:9px;background:#e5484d;color:#fff;font-size:10px;font-weight:800;text-align:center;display:none;"></span></a>
       </li>
       <li class="nav__list-item">
         <a href="{{ url('ai_coach_growth') }}" class="nav__item{% if axOnGrowth %} nav--active{% endif %}">成长档案</a>
@@ -374,5 +374,30 @@
     out += esc(code.slice(last));
     return out;
   };
+})();
+</script>
+
+{#- 主动式教练 V2：顶栏「AI 智能助教」未读红点。0 LLM，单次点查；未登录/比赛期静默失败。 -#}
+<script>
+(function () {
+  try {
+    if (location.pathname.indexOf('/ai-coach/chat') >= 0) return;
+    var dot = document.getElementById('ax-nav-coach-dot');
+    if (!dot) return;
+    var m = location.pathname.match(/^\/d\/[^\/]+/);
+    var base = m ? m[0] : '';
+    fetch(base + '/ai-coach/api/coach/unread', {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' }
+    }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      var n = d && Number(d.unreadCount);
+      if (!n || n <= 0) return;
+      dot.textContent = n > 99 ? '99+' : String(n);
+      dot.style.display = 'inline-block';
+      if (d.latestBadge) dot.title = String(d.latestBadge);
+    }).catch(function () { /* 红点拉不到就不打扰 */ });
+  } catch (e) { /* 老浏览器没有 fetch 时静默跳过 */ }
 })();
 </script>
