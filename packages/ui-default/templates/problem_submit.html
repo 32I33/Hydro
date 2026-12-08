@@ -7,7 +7,7 @@
 <div class="ax-submit">
   <div class="ax-submit__col ax-submit__col--prob">
     <div class="ax-panel ax-probcard" data-console data-docid="{{ pdoc.docId }}" data-domain="{{ pdoc.domainId }}"
-         data-uid="{{ handler.user._id }}" data-records-url="{{ url('record_main', query={pid: pdoc.docId, uid: handler.user._id}) }}">
+         data-uid="{{ handler.user._id }}" data-records-url="{{ url('record_main', query={pid: pdoc.docId, uidOrName: handler.user._id}) }}">
       <div class="ax-probtabs" role="tablist">
         <button type="button" class="ax-probtab is-active" data-prob-tab="statement" role="tab" aria-selected="true">
           <span class="icon icon-file"></span>题目描述
@@ -78,7 +78,7 @@
             <p class="ax-console__empty" data-records-empty>正在读取评测记录…</p>
           </div>
           <p class="ax-console__foot">
-            <a class="ax-console__link" href="{{ url('record_main', query={pid: pdoc.docId, uid: handler.user._id}) }}">查看我的全部评测记录</a>
+            <a class="ax-console__link" href="{{ url('record_main', query={pid: pdoc.docId, uidOrName: handler.user._id}) }}">查看我的全部评测记录</a>
           </p>
         </section>
 

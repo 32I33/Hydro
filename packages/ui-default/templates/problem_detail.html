@@ -116,7 +116,7 @@
     {% if _canViewSolution %}
     <a class="ax-pd__tab" data-ax-tab="pane" href="{{ url('problem_solution', pid=_pid) }}">题解 <b>{{ solutionCount|default(0) }}</b></a>
     {% endif %}
-    <a class="ax-pd__tab" data-ax-tab="pane" href="{{ url('record_main', query={pid: pdoc.docId, uid: handler.user._id}) }}">我的提交</a>
+    <a class="ax-pd__tab" data-ax-tab="pane" href="{{ url('record_main', query={pid: pdoc.docId, uidOrName: handler.user._id}) }}">我的提交</a>
     <a class="ax-pd__tab" data-ax-tab="pane" href="{{ url('problem_statistics', pid=_pid) }}">统计分布</a>
   </nav>
   {% endif %}
