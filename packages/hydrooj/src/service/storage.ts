@@ -1,3 +1,4 @@
+import { homedir } from 'os';
 import { dirname, resolve } from 'path';
 import { PassThrough, Readable } from 'stream';
 import { URL } from 'url';
@@ -10,7 +11,7 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
     copyFile, createReadStream, createWriteStream, ensureDir,
-    existsSync, remove, stat, writeFile,
+    existsSync, readFileSync, remove, stat, writeFile,
 } from 'fs-extra';
 import proxy from 'koa-proxies';
 import { lookup } from 'mime-types';
@@ -22,6 +23,49 @@ import { MaybeArray } from '../typeutils';
 import { md5, streamToBuffer } from '../utils';
 
 const logger = new Logger('storage');
+
+function readEnvFile(file: string): Record<string, string> {
+    try {
+        const raw = readFileSync(file, 'utf8');
+        const out: Record<string, string> = {};
+        for (const line of raw.split(/\r?\n/)) {
+            const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
+            if (!m) continue;
+            out[m[1]] = m[2].replace(/^(['"])([\s\S]*)\1$/, '$2');
+        }
+        return out;
+    } catch (e) {
+        return {};
+    }
+}
+
+/**
+ * Allow the S3 backend to be configured by environment instead of the database.
+ * Lookup order: process.env, then ~/.hydro/file.env (so the config survives a
+ * container restart without editing the database or recreating the container).
+ */
+function applyEnvConfig(config: ReturnType<typeof FileSetting>) {
+    if (config.type !== 's3') return config;
+    const fromFile = readEnvFile(process.env.HYDRO_FILE_ENV_FILE || resolve(homedir(), '.hydro', 'file.env'));
+    const get = (name: string) => process.env[name] ?? fromFile[name];
+    const override: Record<string, any> = {};
+    const mapping: Record<string, string> = {
+        endPoint: 'HYDRO_FILE_ENDPOINT',
+        accessKey: 'HYDRO_FILE_ACCESS_KEY',
+        secretKey: 'HYDRO_FILE_SECRET_KEY',
+        bucket: 'HYDRO_FILE_BUCKET',
+        region: 'HYDRO_FILE_REGION',
+    };
+    for (const [key, envName] of Object.entries(mapping)) {
+        const value = get(envName);
+        if (value) override[key] = value;
+    }
+    const pathStyle = get('HYDRO_FILE_PATH_STYLE');
+    if (pathStyle) override.pathStyle = !['0', 'false', 'off'].includes(pathStyle.toLowerCase());
+    if (!Object.keys(override).length) return config;
+    logger.info('File storage config overridden by env: %o', Object.keys(override));
+    return { ...config, ...override } as ReturnType<typeof FileSetting>;
+}
 
 function parseAlternativeEndpointUrl(endpoint: string): (originalUrl: string) => string {
     if (!endpoint) return (originalUrl) => originalUrl;
@@ -388,7 +432,8 @@ class LocalStorageService {
 
 let service;
 
-export async function apply(ctx: Context, config: ReturnType<typeof FileSetting>) {
+export async function apply(ctx: Context, rawConfig: ReturnType<typeof FileSetting>) {
+    const config = applyEnvConfig(rawConfig);
     if (config.type === 's3') {
         service = new RemoteStorageService(config);
     } else {
