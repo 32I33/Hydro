@@ -18,6 +18,39 @@ function removeNixPath(text: string) {
     return text.replace(/\/nix\/store\/[a-z0-9]{32}-/g, '/nix/');
 }
 
+/** 下载单个文件，失败重试 attempts 次（每次重建写流并清掉半截文件）。 */
+async function downloadWithRetry(
+    reqFactory: () => superagent.Request,
+    target: string,
+    name: string,
+    attempts = 3,
+) {
+    let lastError: any;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+        try {
+            // eslint-disable-next-line no-await-in-loop
+            await fs.remove(target).catch(() => null);
+            const w = fs.createWriteStream(target);
+            try {
+                // eslint-disable-next-line no-await-in-loop
+                await pipeRequest(reqFactory(), w, 60000, name);
+            } catch (e) {
+                w.destroy();
+                throw e;
+            }
+            return;
+        } catch (e) {
+            lastError = e;
+            if (attempt < attempts) {
+                log.warn('Download %s failed (attempt %d/%d): %s', name, attempt, attempts, e.message);
+                // eslint-disable-next-line no-await-in-loop
+                await new Promise((r) => { setTimeout(r, 500 * attempt); });
+            }
+        }
+    }
+    throw lastError;
+}
+
 export default class Hydro implements Session {
     ws: WebSocket;
     language: Record<string, LangConfig>;
@@ -55,7 +88,7 @@ export default class Hydro implements Session {
             const name = Object.keys(files)[0].split('#')[0];
             const res = await this.post('judge/files', { id: name });
             const target = Object.values(files)[0] || path.join(getConfig('tmp_dir'), Math.random().toString(36).substring(2));
-            await pipeRequest(this.get(res.body.url), fs.createWriteStream(target), 60000, name);
+            await downloadWithRetry(() => this.get(res.body.url), target, name);
             return target as any;
         }
         const [domainId, pid] = namespace.split('/');
@@ -74,8 +107,7 @@ export default class Hydro implements Session {
             queue.add(async () => {
                 using span = ctx.startChildSpan('judge.fetchFile', { name });
                 if (name.includes('/')) await fs.ensureDir(path.dirname(files[name]));
-                const w = fs.createWriteStream(files[name]);
-                await pipeRequest(this.get(res.body.links[name]), w, 60000, name);
+                await downloadWithRetry(() => this.get(res.body.links[name]), files[name], name);
                 span.setStatus({ code: SpanStatusCode.OK });
             });
         }

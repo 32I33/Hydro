@@ -352,7 +352,9 @@ export async function pipeRequest(req: superagent.Request, w: fs.WriteStream, ti
                 resolve(null);
             });
             req.buffer(false).timeout({
-                response: Math.min(10000, timeout),
+                // 首字节超时跟随调用方传入的 timeout（上限 60s）。原来是 Math.min(10000, timeout)，
+                // 把调用方给的 60s 硬压成 10s，跨境链路一抖就整题 DownloadTimedout。
+                response: Math.min(timeout ?? 10000, 60000),
                 deadline: timeout,
             }).parse((resp, cb) => {
                 if (resp.statusCode !== 200) throw new Error(`${resp.statusCode}`);
