@@ -77,6 +77,10 @@ class UserCaptchaHandler extends Handler {
         const text = generateCaptchaText();
         this.session.captcha = { text, expires: Date.now() + 5 * 60_000 };
         this.response.type = 'image/svg+xml';
+        // 复审 N-5：验证码每次都不同、且用一次即作废，绝不能被浏览器/中间层缓存。
+        // 否则学生按「后退」回到登录页会看到旧图，而旧码早已失效，下一次必然失败。
+        this.response.addHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        this.response.addHeader('Pragma', 'no-cache');
         this.response.body = renderCaptchaSvg(text);
     }
 }

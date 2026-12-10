@@ -37,6 +37,11 @@
         function refresh() { img.src = '{{ url('user_captcha') }}?t=' + Date.now(); }
         img.addEventListener('click', refresh);
         if (link) link.addEventListener('click', refresh);
+        // 复审 N-5：从 bfcache 返回（浏览器后退）时，页面里那张图是旧的、码已作废，
+        // 必须换一张新的，否则学生填对也必然失败。
+        window.addEventListener('pageshow', function (ev) {
+          if (ev.persisted) refresh();
+        });
       })();
       </script>
       <div class="row"><div class="columns">
