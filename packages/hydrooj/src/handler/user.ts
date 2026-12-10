@@ -13,6 +13,7 @@ import {
 import { TokenDoc, Udoc, User } from '../interface';
 import avatar from '../lib/avatar';
 import { generateCaptchaText, renderCaptchaSvg } from '../lib/captcha';
+import { safeRedirectOf } from '../lib/redirect';
 import { sendMail } from '../lib/mail';
 import { verifyTFA } from '../lib/verifyTFA';
 import { PERM, PRIV, STATUS } from '../model/builtin';
@@ -48,10 +49,30 @@ async function successfulAuth(this: Handler, udoc: User) {
     }
 }
 
+/**
+ * 本次请求的站点 origin（协议+host），拿不到就退回 `server.url`。
+ * 站内跳转校验本身在 `lib/redirect.ts`（可单测）。
+ */
+function requestOriginOf(handler: Handler): string {
+    try {
+        const protocol = (handler.context?.request as any)?.protocol;
+        const host = handler.request?.host;
+        if (protocol && host) return `${protocol}://${host}`;
+    } catch { /* 落到 server.url */ }
+    try {
+        return new URL(system.get('server.url')).origin;
+    } catch {
+        return 'http://localhost';
+    }
+}
+
 class UserCaptchaHandler extends Handler {
     noCheckPermView = true;
 
     async get() {
+        // 十一审 P1：这个端点每次生成新验证码、写一次 session，原来没有限流，
+        // 脚本可以无限刷（每个请求都是一次 session 写）。按 IP 每分钟 30 次。
+        await this.limitRate('user_captcha', 60, 30);
         // 答案只存 session；SVG 里只有旋转/噪点后的字符。
         const text = generateCaptchaText();
         this.session.captcha = { text, expires: Date.now() + 5 * 60_000 };
@@ -63,12 +84,31 @@ class UserCaptchaHandler extends Handler {
 class UserLoginHandler extends Handler {
     noCheckPermView = true;
 
+    /**
+     * 取出并**立即作废**本次验证码（十一审 P1：原来的验证码不是一次性的）。
+     *
+     * 根因：base layer 用 `ctx.session = Object.create(session)`，`captcha` 在原型链上，
+     * `delete this.session.captcha` 删不掉；落库走 `$set`，库里也不会清 ——
+     * 同一个码在 5 分钟内可以重放，脚本抓一次图就能爆破。
+     * 现在改成显式赋 null（落库即 `$set: { captcha: null }`），且在比对**之前**作废，
+     * 输错也一并作废，必须重新取图。
+     */
+    private consumeCaptcha(answerRaw: string): void {
+        const expected = this.session.captcha;
+        const answer = String(answerRaw || '').trim().toUpperCase();
+        this.session.captcha = null;
+        if (!expected || expected.expires < Date.now() || !answer || answer !== expected.text) {
+            throw new CaptchaError();
+        }
+    }
+
     @param('redirect', Types.String, true)
     async get(domainId: string, redirect: string = '') {
         if (this.user._id) {
-            const redirectPath = redirect.split('?')[0].replace(/\/+$/, '');
-            const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//');
-            this.response.redirect = safeRedirect && !redirectPath.endsWith('/login') ? redirect : this.url('homepage');
+            // 十一审 P1：`/\evil.com` 能绕过 startsWith('//')，统一走 safeRedirectOf
+            const target = safeRedirectOf(redirect, requestOriginOf(this));
+            const redirectPath = target ? target.split('?')[0].replace(/\/+$/, '') : '';
+            this.response.redirect = target && !redirectPath.endsWith('/login') ? target : this.url('homepage');
             return;
         }
         this.response.template = 'user_login.html';
@@ -91,20 +131,18 @@ class UserLoginHandler extends Handler {
         domainId: string, uname: string, password: string, rememberme = false, redirect = '',
         tfa = '', authnChallenge = '', captcha = '', judge = false,
     ) {
-        if (!judge && !system.get('server.login')) throw new BuiltinLoginError();
         // 图形验证码：先验人机，再查用户，避免脚本直接打账号密码接口。
-        // judge=1 是判题机专用登录（需要 PRIV_JUDGE），没有浏览器，跳过验证码。
-        if (!judge) {
-            const expected = this.session.captcha;
-            const answer = String(captcha || '').trim().toUpperCase();
-            delete this.session.captcha;
-            if (!expected || expected.expires < Date.now() || !answer || answer !== expected.text) {
-                throw new CaptchaError();
-            }
-        }
+        //
+        // 十一审 P1：`judge` 是**客户端参数**，原来 `if (!judge)` 就免验证码，
+        // 任何人加个 `judge=1` 都能绕过。免验证码必须同时满足本人真的持 PRIV_JUDGE
+        // （判题机账号，`hydrojudge` 登录时会带 judge=1）。
+        // 顺序也调整了：先查用户、再决定免不免验证码，且用户不存在时也先验验证码
+        // —— 否则"立即返回 UserNotFound"会变成用户名枚举侧信道。
         let udoc = await user.getByEmail(domainId, uname);
         udoc ||= await user.getByUname(domainId, uname);
-        if (judge && !system.get('server.login') && !udoc?.hasPriv(PRIV.PRIV_JUDGE)) throw new BuiltinLoginError();
+        const judgeLogin = judge && !!udoc?.hasPriv(PRIV.PRIV_JUDGE);
+        if (!judgeLogin) this.consumeCaptcha(captcha);
+        if (!judgeLogin && !system.get('server.login')) throw new BuiltinLoginError();
         if (!udoc) throw new UserNotFoundError(uname);
         if (system.get('system.contestmode') && !udoc.hasPriv(PRIV.PRIV_EDIT_SYSTEM)) {
             if (udoc._loginip && udoc._loginip !== this.request.ip) throw new ValidationError('ip');
@@ -132,8 +170,17 @@ class UserLoginHandler extends Handler {
         if (!udoc.hasPriv(PRIV.PRIV_USER_PROFILE)) throw new BlacklistedError(uname, udoc.banReason);
         await successfulAuth.call(this, udoc);
         this.session.save = rememberme;
-        this.response.redirect = redirect || ((this.request.referer || '/login').endsWith('/login')
-            ? this.url('homepage') : this.request.referer);
+        // 十一审 P1：POST 的跳转同样要过 safeRedirectOf（原来 redirect 原样回填，
+        // referer 兜底也原样回填，等于给了一条开放重定向）。
+        const origin = requestOriginOf(this);
+        const safeRedirect = safeRedirectOf(redirect, origin);
+        if (safeRedirect) {
+            this.response.redirect = safeRedirect;
+        } else {
+            const safeReferer = safeRedirectOf(this.request.referer || '', origin);
+            this.response.redirect = safeReferer && !safeReferer.replace(/[?#].*$/, '').endsWith('/login')
+                ? safeReferer : this.url('homepage');
+        }
     }
 }
 
