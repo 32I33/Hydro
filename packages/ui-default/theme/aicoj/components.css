@@ -848,11 +848,8 @@ html body .ax-sel__opt.is-on {
   font-weight: 800;
 }
 
-/* hidden 属性的 UA 规则会被 .ax-btn 的 display:inline-flex 压掉，
-   表现为「已经 hidden 的按钮仍然显示」（题单的『加入计划』『去训练页』）。
-   这里显式收口，避免再靠 JS 改 style。 */
+/* 确保按钮和诊断面板内部元素的 display 样式不覆盖 hidden。 */
 html body .ax-btn[hidden],
-html body .ax-plist__ai [hidden],
 html body .ax-ai [hidden] {
   display: none !important;
 }

@@ -143,7 +143,6 @@
 |---|---|
 | 主按钮 `.ax-btn--primary` | `padding 7px 14px`、13px/700、`2px` 墨边、橙底白字、`shadow-2`；hover 转深橙 `--ax-primary` + `shadow-3` |
 | 次按钮 `.ax-btn` | 白底墨字 + `shadow-1`；hover `--ax-surface-2` + 左上位移 + `shadow-2` |
-| 工具按钮 `.ax-tool` | 高 32px、等宽 11px、`::before` 一个 6px 橙色小方块；激活态 = `--ax-primary-soft` + 压平 |
 | 胶囊 `.ax-pill` | `padding 4px 11px`、12.5px/600、`999px`；`.is-active` 变墨底白字；计数后缀 10px 等宽 70% 透明 |
 | 题目标签 `.problem__tag-link` | `1.5px` 墨边胶囊、10.5px 等宽 700、纸白底；hover `--ax-primary-soft` |
 | 难度徽章 `.ax-diff--1..5` | 5 档：mint / green-soft / yellow-soft / primary-soft / red-soft，边与字取对应深色 |
@@ -160,9 +159,7 @@
 | 导航项 `.ax-nav__item` | `8px 14px`、600、`2px` 透明边；hover 浅底加墨边；`.nav--active` = 橙底白字 + `shadow-2` |
 | 用户菜单 `.ax-user-menu` | 宽 340px、`shadow-4`、头部浅底卡（44px 头像 + 16px 名 + 11px 等宽 UID + 角色胶囊） |
 | 页脚 `.footer` | 白底、顶部 `2px` 墨线 + 6px 像素条（`repeating-linear-gradient` 26px 橙 + 6px 墨），标题等宽 12px 大写 + 8px 橙色方块 |
-| AI 卡 `.ax-ai-card` / 提示卡 `.ax-hint` | 白卡 + `shadow-3`；头部 34–36px 像素头像 + 等宽小标 + 右侧绿/橙胶囊；头部下用 `2px dashed` 分隔 |
-| 三层提示 `.ax-hint__level` | 胶囊组，激活 = 墨底白字；回答块浅底 + `1.5px` 墨边，徽章 `--ax-primary-soft` |
-| 控制台 `.ax-console` | 高 222px（`flex: 0 0 222px`）、白底、头部浅底 + `2px` 底线；tab 等宽 11px/700，激活 = 白底 + `shadow-1` |
+| 提示卡 `.ax-hint` | 白卡 + `shadow-3`，36px 像素头像，头部下方用 `2px dashed` 分隔 |
 | 自测面板 `.ax-pt` | 两列；输入框固定 92px 高、结果框 96px 上限；结论用色块（通过 green-soft / 失败 red-soft / 运行中 yellow-soft） |
 | 网格纸（沉浸页 / 个人主页） | 两条 `repeating-linear-gradient`（0deg + 90deg），2px 线、每 26px 一格、`rgba(20,27,45,.04)` |
 | 滚动条 | 12px、浅底槽、`--ax-surface-4` 滑块 + `2px` 浅底边、胶囊 |
