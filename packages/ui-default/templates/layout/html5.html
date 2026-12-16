@@ -50,6 +50,22 @@
     <script>
       var _htmlNode = document.documentElement;
       _htmlNode.className = _htmlNode.className.replace(' nojs', ' hasjs');
+      {% if page_name == 'user_login' %}
+      // 禁用登录页自动 passkey/WebAuthn 提示（Windows 安全中心会弹「请插入安全密钥」）
+      (function () {
+        try {
+          if (window.PublicKeyCredential && PublicKeyCredential.isConditionalMediationAvailable) {
+            PublicKeyCredential.isConditionalMediationAvailable = function () { return Promise.resolve(false); };
+          }
+        } catch (e) {}
+        try {
+          if (navigator.credentials) {
+            var noop = function () { return new Promise(function () {}); };
+            Object.defineProperty(navigator.credentials, 'get', { value: noop, configurable: true, writable: true });
+          }
+        } catch (e) {}
+      })();
+      {% endif %}
       window.UiContext = '{{ UiContext|json|jsesc|safe }}';
       window.UserContext = '{{ UserContext|json|jsesc|safe }}';
     </script>
