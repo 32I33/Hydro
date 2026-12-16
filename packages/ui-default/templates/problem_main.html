@@ -51,6 +51,7 @@
         </div>
       </div>
 
+{% if templateExists("partials/coach_dojo_style.html") %}{% include "partials/coach_dojo_style.html" %}{% endif %}
       {% include "partials/problem_list.html" %}
     </div>
 
@@ -112,6 +113,7 @@
           </div>
         </div>
       {% endif %}
+{% if templateExists("partials/coach_dojo.html") %}{% include "partials/coach_dojo.html" %}{% endif %}
       <div class="section side">
         <div class="section__header edit-mode-hide">
           <h1 class="section__title">{{ _('Categories') }}</h1>
@@ -144,11 +146,6 @@
     var p = new URLSearchParams(location.search);
     if (next) p.set('q', next); else p.delete('q');
     p.delete('page');
-    // 难度与标签互斥：设置其中一个时清掉另一个
-    if (kw.indexOf('difficulty:') === 0) {
-      var cur = text;
-      return location.pathname + '?' + p.toString();
-    }
     return location.pathname + '?' + p.toString();
   }
 
@@ -207,4 +204,5 @@
   }
 })();
 </script>
+{% if templateExists("partials/coach_tags.html") %}{% include "partials/coach_tags.html" %}{% endif %}
 {% endblock %}
