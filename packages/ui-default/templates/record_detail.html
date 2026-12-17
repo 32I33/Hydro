@@ -1,6 +1,7 @@
 {% import "components/problem.html" as problem with context %}
 {% extends "layout/basic.html" %}
 {% block content %}
+{% if templateExists("partials/coach_record_style.html") %}{% include "partials/coach_record_style.html" %}{% endif %}
 {% if typeof(rdoc['status']) === 'number' and not rev %}
   {{ set(UiContext, 'socketUrl', "record-detail-conn?domainId=" + rdoc.domainId + "&rid=" + rdoc._id) }}
 {% endif %}
@@ -25,6 +26,7 @@
       </div>
     </div>
     {% endif %}
+{% if templateExists("partials/coach_record.html") %}{% include "partials/coach_record.html" %}{% endif %}
   </div>
   <div class="medium-3 columns">
     <div class="section side">
@@ -112,15 +114,16 @@
           <h1 class="section__title">{{ _('History') }}</h1>
         </div>
         <div class="section__body no-padding">
+          {% set revColor = 'var(--sq-brand,#8b7cff)' if templateExists("partials/coach_record.html") else '#4690d0' %}
           <ol class="menu">
             <li class="menu__item">
-              <a href="?rev=" {% if not rev %}style="border-color: #4690d0;"{% endif %} class="menu__link">
+              <a href="?rev=" {% if not rev %}style="border-color: {{ revColor }};"{% endif %} class="menu__link">
                 {{ _('Latest Version') }}
               </a>
             </li>
             {% for r, rtime in allRevs %}
             <li class="menu__item">
-              <a href="?rev={{ r }}" {% if rev and rev.equals(r) %}style="border-color: #4690d0;"{% endif %} class="menu__link">
+              <a href="?rev={{ r }}" {% if rev and rev.equals(r) %}style="border-color: {{ revColor }};"{% endif %} class="menu__link">
                 {{ datetimeSpan(rtime, false)|safe }}
               </a>
             </li>
@@ -131,4 +134,6 @@
     {% endif %}
   </div>
 </div>
+{% if templateExists("partials/coach_record_sync.html") %}{% include "partials/coach_record_sync.html" %}{% endif %}
+{% if templateExists("partials/coach_pending.html") %}{% include "partials/coach_pending.html" %}{% endif %}
 {% endblock %}
