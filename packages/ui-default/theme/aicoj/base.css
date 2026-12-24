@@ -178,3 +178,6 @@ html body .md-editor[data-theme=dark] .md-editor-input {
   background: var(--ax-surface);
   color: var(--ax-ink);
 }
+
+/* AICOJ：干掉首屏全屏加载遮罩（蓝圈），别挡点击 */
+html body .page-loader { display: none !important; }
