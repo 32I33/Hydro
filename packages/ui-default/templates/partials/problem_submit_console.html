@@ -26,7 +26,7 @@
     20: '运行中', 21: '编译中', 22: '取回数据中', 30: '已忽略', 31: '格式错误',
   };
   var PENDING = [0, 20, 21, 22];
-  var socket = null;
+
   var ptBusy = false;
   var recordsLoaded = false;
   var submitting = false;
@@ -163,64 +163,102 @@
 
   var ridLink = '';
 
-  // 评测结束后再拉一次完整记录：WS 的快照有时先到、测试点后写，
-  // 单靠推送会渲染出不完整的「通过/错误」卡片。
-  function fetchRecord(rid, mode) {
-    fetch(DBASE + '/record/' + encodeURIComponent(rid) + '?noTemplate=1', {
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
-    })
-      .then(function (res) { return res.json(); })
-      .then(function (data) {
-        var rdoc = data && data.rdoc;
-        if (!rdoc) return;
-        if (mode === 'pretest') renderPretestResult(rdoc);
-        else renderJudge(rdoc);
-      })
-      .catch(function () { /* 保留 WS 那次渲染 */ });
+  // 自测和正式提交各自跟踪。新提交立即作废旧请求，防止迟到的结果覆盖新代码。
+  var watchers = {};
+  function stopWatching(mode) {
+    if (watchers[mode]) watchers[mode]();
   }
 
   function watchRecord(rid, mode) {
-    ridLink = rid;
-    if (socket) { try { socket.close(); } catch (e) { /* ignore */ } }
+    mode = mode || 'judge';
+    stopWatching(mode);
+    var pretest = mode === 'pretest';
+    if (!pretest) ridLink = rid;
+    var socket, timer, request;
+    var done = false;
+    var delay = 800;
+    var recordUrl = DBASE + '/record/' + encodeURIComponent(rid);
+    var deadline = setTimeout(timeout, 120000);
+    watchers[mode] = stop;
+
+    function stop() {
+      done = true;
+      clearTimeout(deadline);
+      clearTimeout(timer);
+      if (request) request.abort();
+      if (socket) socket.close();
+      delete watchers[mode];
+    }
+
+    function timeout() {
+      stop();
+      var link = '<a href="' + esc(recordUrl) + '">查看评测记录</a>';
+      setStatus('暂未取得结果');
+      if (pretest) {
+        ptResult.innerHTML = link;
+      } else {
+        if (judgeSpin) judgeSpin.hidden = true;
+        if (recSpin) recSpin.hidden = true;
+        judgeTitle.textContent = '评测结果尚未返回';
+        judgeBody.innerHTML = link;
+      }
+    }
+
+    function receive(doc) {
+      if (done || !doc || typeof doc.status !== 'number' || (doc._id && String(doc._id) !== String(rid))) return;
+      var terminal = PENDING.indexOf(doc.status) < 0;
+      if (terminal) stop();
+      if (pretest) renderPretestResult(doc);
+      else renderJudge(doc);
+      if (terminal) {
+        if (pretest) setStatus('自测完成');
+        else loadRecords(true);
+      }
+    }
+
+    function schedule(ms) {
+      if (done || request) return;
+      clearTimeout(timer);
+      timer = setTimeout(poll, ms);
+    }
+
+    function poll() {
+      if (done) return;
+      request = new AbortController();
+      var limit = setTimeout(function () { request.abort(); }, 8000);
+      fetch(recordUrl + '?noTemplate=1', {
+        headers: { Accept: 'application/json' }, credentials: 'same-origin',
+        signal: request.signal, cache: 'no-store'
+      }).then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) { receive(data && data.rdoc); })
+        .catch(function () { /* 暂时断网或请求超时，下一轮重试 */ })
+        .finally(function () {
+          clearTimeout(limit);
+          request = null;
+          schedule(delay);
+          delay = Math.min(5000, delay * 1.5);
+        });
+    }
+
+    // 即使握手成功后无消息，也会从记录页取得结果。
+    schedule(2500);
     var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     var url = proto + '//' + location.host + '/record-detail-conn?domainId=' + encodeURIComponent(domainId)
       + '&rid=' + encodeURIComponent(rid) + '&noTemplate=1';
     try {
       socket = new WebSocket(url);
+      socket.onmessage = function (event) {
+        var msg;
+        try { msg = JSON.parse(event.data); } catch (e) { return; }
+        if (!msg || !msg.rdoc || done) return;
+        // WS 可能早于测试点写完，终态以完整记录为准。
+        if (PENDING.indexOf(msg.rdoc.status) < 0) schedule(300);
+        else receive(msg.rdoc);
+      };
+      socket.onerror = socket.onclose = function () { schedule(300); };
     } catch (e) {
-      return;
+      schedule(300);
     }
-    socket.onmessage = function (event) {
-      var msg;
-      try { msg = JSON.parse(event.data); } catch (e) { return; }
-      if (!msg || !msg.rdoc) return;
-      if (mode === 'pretest') renderPretestResult(msg.rdoc);
-      else renderJudge(msg.rdoc);
-      if (PENDING.indexOf(msg.rdoc.status) < 0) {
-        try { socket.close(); } catch (e) { /* ignore */ }
-        setTimeout(function () { fetchRecord(rid, mode); }, 600);
-        if (mode === 'pretest') {
-          setStatus('自测完成');
-          if (ptRun) { ptRun.disabled = false; ptRun.textContent = '运行自测'; }
-        } else {
-          loadRecords(true);
-        }
-      }
-    };
-    socket.onerror = function () {
-      var failHtml = '<p class="ax-judge__hint">已经提交，但没连上实时结果。'
-        + '<a href="' + DBASE + '/record/' + esc(rid) + '">打开这条记录</a>看结果。</p>';
-      if (mode === 'pretest') {
-        ptResult.innerHTML = '<p class="ax-console__empty">自测已提交，但没连上实时结果。'
-          + '<a href="' + DBASE + '/record/' + esc(rid) + '">打开这条记录</a>看结果。</p>';
-        if (ptRun) { ptRun.disabled = false; ptRun.textContent = '运行自测'; }
-      } else {
-        judgeBody.innerHTML = failHtml;
-        if (judgeSpin) judgeSpin.hidden = true;
-      }
-      setStatus('连接中断');
-    };
   }
 
   function readRecordId(res) {
@@ -248,6 +286,7 @@
       judgeBody.innerHTML = '<p class="ax-judge__hint">代码区是空的，先写点东西再提交。</p>';
       return;
     }
+    stopWatching('judge');
     submitting = true;
     activate('records');
     judgeBox.hidden = false;
@@ -312,6 +351,7 @@
       ptResult.innerHTML = '<p class="ax-console__empty ax-pt__err">代码区还是空的，先写点东西。</p>';
       return;
     }
+    stopWatching('pretest');
     ptBusy = true;
     if (ptRun) { ptRun.disabled = true; ptRun.textContent = '运行中…'; }
     setStatus('自测提交中…');

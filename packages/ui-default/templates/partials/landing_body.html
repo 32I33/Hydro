@@ -159,7 +159,7 @@
     <div class="axl-shell">
       <div class="axl-section-head rv">
         <div><div class="axl-section-kicker">01 / CORE AI FEATURES</div><h2 id="axlAiTitle">三大 AI 页面，<br>陪你把题真正学会</h2></div>
-        <p>做题、提问、复盘，全都基于你的真实提交记录。</p>
+        <p>做题、改错、复盘，全都基于你的真实提交记录。</p>
       </div>
       <div class="axl-ai-grid">
         <article class="axl-ai-card rv">
@@ -170,11 +170,11 @@
           <a class="axl-ai-card__link" href="{{ url('user_login', query={redirect: url('problem_main')}) }}">去题库做题 <svg class="axl-ic"><use href="#axl-i-arrow"/></svg></a>
         </article>
         <article class="axl-ai-card rv">
-          <div class="axl-ai-card__top"><span class="axl-ai-card__icon axl-ai-card__icon--yellow">02</span><span class="axl-ai-card__num">AI COACH CHAT</span></div>
-          <h3>对话页</h3>
-          <p>有疑问随时和 AI 教练聊，结合你的代码与判题记录解答，不直接代写。</p>
-          <div class="axl-ai-preview">你：<b>为什么数组开 100005 会 RE？</b><br>AI：这题 <b>n ≤ 2×10^5</b>，对照范围再查一下。</div>
-          <a class="axl-ai-card__link" href="{{ url('user_login', query={redirect: url('ai_coach_chat_page')}) }}">进入 AI 对话 <svg class="axl-ic"><use href="#axl-i-arrow"/></svg></a>
+          <div class="axl-ai-card__top"><span class="axl-ai-card__icon axl-ai-card__icon--yellow">02</span><span class="axl-ai-card__num">LEARNING REPORTS</span></div>
+          <h3>学习报告</h3>
+          <p>从日报和周报回看提交、通过和改错记录，找到下一步该练什么。</p>
+          <div class="axl-ai-preview">复盘示例：<b>今天通过 3 道题</b><br>明天再练一次循环边界。</div>
+          <a class="axl-ai-card__link" href="{{ url('user_login', query={redirect: url('ai_coach_reports_page')}) }}">查看学习报告 <svg class="axl-ic"><use href="#axl-i-arrow"/></svg></a>
         </article>
         <article class="axl-ai-card rv">
           <div class="axl-ai-card__top"><span class="axl-ai-card__icon axl-ai-card__icon--mint">03</span><span class="axl-ai-card__num">GROWTH ARCHIVE</span></div>
@@ -252,7 +252,7 @@
   <section class="axl-cta" aria-labelledby="axlCtaTitle">
     <div class="axl-shell axl-cta__inner rv">
       <div class="axl-cta__left"><div class="axl-cta__bot"><svg class="axl-bot"><use href="#axl-bot"/></svg></div><div><h2 id="axlCtaTitle">准备好把下一道错题真正弄懂了吗？</h2><p>登录即可使用题库、实时判题与 AI 编程教练。</p></div></div>
-      <a class="axl-btn axl-btn--ink" href="{{ url('user_login', query={redirect: url('problem_main')}) }}"><span>立即登录 / 注册</span><span class="orb"><svg class="axl-ic"><use href="#axl-i-arrow"/></svg></span></a>
+      <a class="axl-btn axl-btn--ink" href="{{ url('user_login', query={redirect: url('problem_main')}) }}"><span>使用已有账号登录</span><span class="orb"><svg class="axl-ic"><use href="#axl-i-arrow"/></svg></span></a>
     </div>
   </section>
 </div>
