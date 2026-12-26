@@ -349,12 +349,8 @@
     + 'sizeof static struct switch template this throw true try typedef typename union unsigned using virtual void '
     + 'volatile while include define ifdef ifndef endif cin cout cerr endl std string vector map set pair sort max '
     + 'min swap size push_back begin end first second ios sync_with_stdio tie memset').split(' ');
-  var PY_KW = ('and as assert async await break class continue def del elif else except False finally for from global '
-    + 'if import in is lambda None nonlocal not or pass raise return True try while with yield print len range int str '
-    + 'float list dict set tuple input sum min max abs sorted enumerate zip map filter').split(' ');
-  window.axHighlightCode = function (code, lang) {
-    var kw = (lang === 'py' || lang === 'python') ? PY_KW : CPP_KW;
-    var isPy = lang === 'py' || lang === 'python';
+  window.axHighlightCode = function (code) {
+    var kw = CPP_KW;
     var re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/g;
     var out = '';
     var last = 0;
@@ -363,7 +359,7 @@
       out += esc(code.slice(last, m.index));
       var t = m[0];
       var cls = '';
-      if (t.slice(0, 2) === '//' || t.slice(0, 2) === '/*' || (isPy && t.charAt(0) === '#')) cls = 'com';
+      if (t.slice(0, 2) === '//' || t.slice(0, 2) === '/*') cls = 'com';
       else if (t.charAt(0) === '#') cls = 'pre';
       else if (t.charAt(0) === '"' || t.charAt(0) === "'") cls = 'str';
       else if (/^\d/.test(t)) cls = 'num';

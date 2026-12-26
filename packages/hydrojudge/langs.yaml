@@ -12,10 +12,9 @@ java:
   time_limit_rate: 2
   compile_time_limit: 30000
   compile_memory_limit: 1024
-py3:
-  compile: /usr/bin/python3 -c "import py_compile; py_compile.compile('/w/foo.py', '/w/foo', doraise=True)"
-  code_file: foo.py
-  execute: /usr/bin/python3 foo
+cc.cc11:
+  compile: /usr/bin/g++ -O2 -Wall -std=c++11 -o foo foo.cc -lm
+  code_file: foo.cc
 php:
   execute: /usr/bin/php foo.php
 rs:

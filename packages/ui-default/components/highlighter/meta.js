@@ -10,6 +10,5 @@ export default [
   { name: 'JavaScript', ext: ['js'] },
   { name: 'Pascal', ext: ['p', 'pas'] },
   { name: 'PHP', ext: ['php', 'php3', 'php4', 'php5', 'php7', 'phtml'] },
-  { name: 'Python', ext: ['BUILD', 'bzl', 'py', 'pyw'] },
   { name: 'Rust', ext: ['rs'] },
 ];

@@ -111,7 +111,6 @@ export const DEFAULT_NODES = {
         { name: 'C++' },
         { name: 'Java' },
         { name: 'PHP' },
-        { name: 'Python' },
         { name: 'Rust' },
         { name: 'ACM' },
     ],

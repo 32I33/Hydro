@@ -131,25 +131,6 @@ langs:
       compile_time_limit: 30000
       compile_memory_limit: 1024
       version: /usr/bin/kotlinc -version
-    py:
-      compile: /usr/bin/python -c "import py_compile; py_compile.compile('/w/foo.py', '/w/foo', doraise=True)"
-      code_file: foo.py
-      execute: /usr/bin/python foo
-      highlight: python
-      display: Python
-    py.py2:
-      display: Python 2
-      disabled: true
-    py.py3:
-      compile: /usr/bin/python3 -c "import py_compile; py_compile.compile('/w/foo.py', '/w/foo', doraise=True)"
-      execute: /usr/bin/python3 foo
-      display: Python 3
-      version: /usr/bin/python3 --version
-    py.pypy3:
-      compile: /bin/bash -c "/usr/bin/pypy3 -c \"import py_compile; py_compile.compile('/w/foo.py', '/w/foo', doraise=True)\" && mv foo.py foo"
-      execute: /bin/bash -c 'mv foo foo.py && /usr/bin/pypy3 -B foo.py'
-      display: PyPy3
-      version: /usr/bin/pypy3 --version
     php:
       execute: /usr/bin/php foo.php
       display: PHP

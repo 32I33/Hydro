@@ -341,7 +341,10 @@ export class ProblemDetailHandler extends ContestDetailBaseHandler {
                 baseLangs = Object.keys(setting.langs).filter((i) =>
                     (needHiddenLangs ? !setting.langs[i].remote : !setting.langs[i].remote && !setting.langs[i].hidden));
             }
-            this.pdoc.config.langs = ['objective', 'submit_answer'].includes(this.pdoc.config.type) ? ['_'] : intersection(baseLangs, ...t);
+            const allowed = intersection(baseLangs, ...t);
+            this.pdoc.config.langs = ['objective', 'submit_answer'].includes(this.pdoc.config.type)
+                ? ['_']
+                : allowed.some((key) => key === 'cc' || key === 'cc.cc11') ? ['cc.cc11'] : [];
         }
         await this.ctx.parallel('problem/get', this.pdoc, this);
         [this.psdoc, this.udoc] = await Promise.all([
@@ -489,9 +492,10 @@ export class ProblemSubmitHandler extends ProblemDetailHandler {
     async post(domainId: string, lang: string, code: string, pretest = false, input: string[] = [], tid?: ObjectId) {
         const config = this.pdoc.config;
         if (typeof config === 'string' || config === null) throw new ProblemConfigError();
+        if (lang === 'cc') lang = 'cc.cc11';
         if (['submit_answer', 'objective'].includes(config.type)) {
             lang = '_';
-        } else if ((config.langs && !config.langs.includes(lang)) || !setting.langs[lang] || setting.langs[lang].disabled) {
+        } else if (lang !== 'cc.cc11' || (config.langs && !config.langs.includes(lang)) || !setting.langs[lang] || setting.langs[lang].disabled) {
             throw new ProblemNotAllowLanguageError();
         }
         if (pretest) {

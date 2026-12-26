@@ -149,12 +149,12 @@ const page = new NamedPage(['problem_detail', 'contest_detail_problem', 'homewor
     if (UiContext.tdoc?._id) cacheKey += `@${UiContext.tdoc._id}`;
     try {
       const draft = await (await openDB).get('scratchpad-drafts', cacheKey);
-      if (draft) {
+      if (draft && ['cc', 'cc.cc11'].includes(draft.lang)) {
         store.dispatch({
           type: 'SCRATCHPAD_EDITOR_HYDRATE',
           payload: {
             code: draft.code ?? UiContext.codeTemplate,
-            lang: draft.lang ?? UiContext.codeLang,
+            lang: 'cc.cc11',
           },
         });
       }

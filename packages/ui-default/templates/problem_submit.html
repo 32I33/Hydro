@@ -108,15 +108,13 @@
       <form method="post" enctype="multipart/form-data" class="ax-editor__form">
         <div class="ax-editor__bar">
           <span class="ax-editor__bar-label">代码语言</span>
-          <div class="hasjs--hide ax-editor__lang-fallback">
-            {{ form.form_select({
-                label:'Code language',
-                options:langRange,
-                name:'lang',
-                value:handler.user.codeLang
-              }) }}
-          </div>
-          <div class="nojs--hide ax-editor__lang" id="codelang-selector"></div>
+          {% if pdoc.config.type in ['submit_answer', 'objective'] %}
+          <input type="hidden" name="lang" value="_">
+          <span>答案提交</span>
+          {% else %}
+          <input type="hidden" name="lang" value="cc.cc11">
+          <span class="ax-editor__lang">C++11</span>
+          {% endif %}
           <span class="ax-editor__spacer"></span>
           <a class="ax-editor__exit" href="{{ url('problem_detail', pid=pdoc.docId) }}">退出</a>
           <input type="submit" class="ax-btn ax-btn--primary ax-editor__submit" value="{{ _('Submit') }}">

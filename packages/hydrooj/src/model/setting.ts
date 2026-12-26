@@ -226,7 +226,7 @@ export const SystemSetting = (...settings: _Setting[] | Schema<any>[]) => {
 const LangSettingNode = {
     family: 'setting_usage',
     key: 'codeLang',
-    value: '',
+    value: 'cc.cc11',
     name: 'codeLang',
     desc: 'Default Code Language',
     flag: 0,
@@ -237,7 +237,7 @@ const LangSettingNode = {
 const ServerLangSettingNode = {
     family: 'setting_server',
     key: 'preference.codeLang',
-    value: '',
+    value: 'cc.cc11',
     name: 'preference.codeLang',
     desc: 'Default Code Language',
     flag: 0,
@@ -399,20 +399,22 @@ export class SettingModelService extends Service {
                 await system.set(setting.key, setting.value);
             }
         }
-        try {
-            Object.assign(langs, parseLang(system.get('hydrooj.langs')));
-            const range = {};
-            for (const key in langs) range[key] = langs[key].display;
-            LangSettingNode.range = range;
-            ServerLangSettingNode.range = range;
-        } catch (e) { /* Ignore */ }
+        // 旧站点的数据库可能仍保留其他语言配置。仅发布 C++11 和兼容旧提交的 cc。
+        const refreshLanguages = (raw: string) => {
+            const defaults = parseLang(yaml.dump(settingFile.langs.default));
+            let cpp = defaults['cc.cc11'];
+            try {
+                cpp = parseLang(raw)['cc.cc11'] || cpp;
+            } catch { /* Fall back to the built-in compiler for invalid legacy settings. */ }
+            const entry: LangConfig = { ...cpp, pretest: false, display: 'C++11', compile: defaults['cc.cc11'].compile };
+            for (const key of Object.keys(langs)) delete langs[key];
+            langs.cc = { ...entry, key: 'cc' };
+            langs['cc.cc11'] = { ...entry, key: 'cc.cc11' };
+            LangSettingNode.range = ServerLangSettingNode.range = { 'cc.cc11': 'C++11' };
+        };
+        refreshLanguages(system.get('hydrooj.langs'));
         return this.ctx.on('system/setting', (args) => {
-            if (!args.hydrooj?.langs) return;
-            Object.assign(langs, parseLang(args.hydrooj.langs));
-            const range = {};
-            for (const key in langs) range[key] = langs[key].display;
-            LangSettingNode.range = range;
-            ServerLangSettingNode.range = range;
+            if (args.hydrooj?.langs) refreshLanguages(args.hydrooj.langs);
         });
     }
 }
