@@ -1,5 +1,6 @@
 {% extends "layout/basic.html" %}
 {% block content %}
+{% from "partials/coach_identity.html" import coachName %}
 {{ set(UiContext, 'pdoc', pdoc) }}
 {% set _pid = pdoc.pid|default(pdoc.docId) %}
 {% set _pidLabel = _pid if _pid.startsWith('P') else 'P' + _pid %}
@@ -41,14 +42,14 @@
             <div class="ax-hint__head">
               <img class="ax-hint__avatar" src="{{ UiContext.cdn_prefix }}components/navigation/aicoj-mascot-128.png" width="36" height="36" style="width:36px;height:36px" alt="">
               <div>
-                <b>AI 助教 · 像素小八</b>
+                <b>AI 助教 · {{ coachName }}</b>
                 <em>先想一步，再要下一步；不会直接替你写完</em>
               </div>
               <span class="ax-hint__tag">渐进提示</span>
             </div>
 
             <div class="ax-hint__body" data-hint-body>
-              <p class="ax-hint__empty">卡住时点下面的按钮。小八只给方向：这题在考什么、先想哪一步，不给代码。</p>
+              <p class="ax-hint__empty">卡住时点下面的按钮。{{ coachName }}只给方向：这题在考什么、先想哪一步，不给代码。</p>
             </div>
 
             <div class="ax-hint__foot">
@@ -181,7 +182,7 @@
     busy = true;
     ask.disabled = true;
     var old = ask.innerHTML;
-    ask.textContent = '小八正在想…';
+    ask.textContent = '{{ coachName }}正在想…';
     try {
       var res = await fetch('/ai-coach/api/chat', {
         method: 'POST',

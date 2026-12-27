@@ -1,0 +1,4 @@
+{# Keep the allowlist aligned with AI Coach. The result is also used in inline scripts. #}
+{% set configuredName = (process.env.AICOJ_COACH_NAME or '') | trim %}
+{% set namePattern = r/^[A-Za-z0-9一-鿿][A-Za-z0-9一-鿿 ·-]{0,15}$/ %}
+{% set coachName = configuredName if namePattern.test(configuredName) else '小八' %}

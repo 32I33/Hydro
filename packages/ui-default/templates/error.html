@@ -1,7 +1,8 @@
 {% extends "layout/basic.html" %}
 {% block content %}
+{% from "partials/coach_identity.html" import coachName %}
 <style>
-  /* AICOJ：错误页不再用 Hydro 默认的蓝色 twd2 图标，统一换成像素小八。 */
+  /* AICOJ：错误页不再用 Hydro 默认的蓝色 twd2 图标，统一换成{{ coachName }}。 */
   .page--error .error__twd2 {
     background: url('{{ UiContext.cdn_prefix }}components/navigation/aicoj-mascot-128.png?v=2') center / contain no-repeat !important;
     width: 200px;
@@ -21,7 +22,7 @@
     <div class="error__twd2"></div>
   </div>
   <div class="error__text-container">
-    <h1>哎呀，小八卡住了！</h1>
+    <h1>哎呀，{{ coachName }}卡住了！</h1>
     {% if error.name === 'NotFoundError' %}
     <p>这个页面不存在，可能是链接写错了。回首页或题库再找找吧。</p>
     {% elif error.name === 'NotLaunchedByPM2Error' %}
