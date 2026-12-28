@@ -1,5 +1,4 @@
 import { normalizeSubtasks, readSubtasksFromFiles, SubtaskType } from '@hydrooj/common';
-import { MantineProvider } from '@mantine/core';
 import $ from 'jquery';
 import * as yaml from 'js-yaml';
 import React from 'react';
@@ -7,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { confirm, prompt } from 'vj/components/dialog/index';
 import Notification from 'vj/components/notification';
 import { configYamlFormat } from 'vj/components/problemconfig/ProblemConfigEditor';
+import SiteProvider from 'vj/components/SiteProvider';
 import uploadFiles from 'vj/components/upload';
 import download from 'vj/components/zipDownloader';
 import { NamedPage } from 'vj/misc/Page';
@@ -143,11 +143,11 @@ const page = new NamedPage('problem_config', () => {
         subtasks: normalizeSubtasks(subtasks, (i) => i, state.config.time, state.config.memory, true),
       });
     });
-    createRoot(document.getElementById('ProblemConfig')!).render(<MantineProvider>
+    createRoot(document.getElementById('ProblemConfig')!).render(<SiteProvider>
       <Provider store={store}>
         <ProblemConfig onSave={() => uploadConfig(store.getState().config)} />
       </Provider>
-    </MantineProvider>);
+    </SiteProvider>);
   }
 
   mountComponent();

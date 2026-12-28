@@ -182,7 +182,11 @@ export default async function (env: { watch?: boolean, production?: boolean, mea
           type: 'asset/resource',
           generator: {
             filename: (pathData) => {
-              const p = pathData.module.resource.replace(/\\/g, '/');
+              const module = pathData.module;
+              if (!module || !('resource' in module) || typeof module.resource !== 'string') {
+                return '[name][ext]?[hash:6]';
+              }
+              const p = module.resource.replace(/\\/g, '/');
               const filename = p.split('/').pop();
               if (p.includes('node_modules')) {
                 const extra = p.split('node_modules/').pop();

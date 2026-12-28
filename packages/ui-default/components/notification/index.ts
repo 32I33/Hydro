@@ -1,12 +1,11 @@
-import { MantineProvider } from '@mantine/core';
 import { Notifications, notifications } from '@mantine/notifications';
 import $ from 'jquery';
 import React from 'react';
-import { theme } from 'vj/components/mantine.page';
+import SiteProvider from 'vj/components/SiteProvider';
 import { tpl, zIndexManager } from 'vj/utils/base';
 
 document.body.append(tpl(
-  React.createElement(MantineProvider, { theme },
+  React.createElement(SiteProvider, null,
     React.createElement(Notifications, { position: 'bottom-left', zIndex: 99999 }),
   ), true),
 );
@@ -66,7 +65,7 @@ export default class Notification {
   static success(message: string, duration?: number) {
     return notifications.show({
       title: message,
-      color: '#238551',
+      color: 'var(--ax-green)',
       message: '',
       icon: React.createElement('i', { className: 'icon icon-check' }),
       autoClose: duration,
@@ -76,7 +75,7 @@ export default class Notification {
   static info(message: string, duration?: number) {
     return notifications.show({
       title: message,
-      color: '#2d72d2',
+      color: 'var(--ax-primary)',
       message: '',
       icon: React.createElement('i', { className: 'icon icon-info--circle' }),
       autoClose: duration,
@@ -86,7 +85,7 @@ export default class Notification {
   static warn(message: string, duration?: number) {
     return notifications.show({
       title: message,
-      color: '#fbb360',
+      color: 'var(--ax-amber)',
       message: '',
       icon: React.createElement('i', { className: 'icon icon-warning' }),
       autoClose: duration,
@@ -96,7 +95,7 @@ export default class Notification {
   static error(message: string, duration?: number) {
     return notifications.show({
       title: message,
-      color: '#cd4246',
+      color: 'var(--ax-red)',
       message: '',
       icon: React.createElement('i', { className: 'icon icon-close--circle' }),
       autoClose: duration,

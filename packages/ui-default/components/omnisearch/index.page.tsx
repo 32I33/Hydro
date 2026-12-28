@@ -13,7 +13,7 @@ export default new AutoloadPage('omnibar', () => {
     <div class='omnibar' data-hotkey="esc:click" style="opacity:0;display:none;">
       <div class='omnibar-main'>
         <div>
-          <input placeholder="Search" />
+          <input placeholder="搜索题目或用户" aria-label="搜索题目或用户" />
           <span class="icon icon-search"></span>
         </div>
         <div id='omnibar-content'></div>
@@ -21,12 +21,27 @@ export default new AutoloadPage('omnibar', () => {
     </div>
   `);
   const $entry = $(`
-    <button class="omnibar-toggle" data-global-hotkey="ctrl+k:click">
+    <button class="omnibar-toggle" type="button" aria-label="搜索题目或用户" title="搜索题目或用户 (Ctrl + K)" data-global-hotkey="ctrl+k:click">
       <span class="icon icon-search"></span>
     </button>
   `);
   $(document.body).append($search);
-  $(document.body).append($entry);
+  // Keep the search action clear of code, student details and floating panels.
+  const compact = window.matchMedia('(max-width: 600px)');
+  const desktopSlot = document.querySelector('.ax-nav__right');
+  const mobileSlot = document.querySelector('.header--mobile .float-right');
+  const desktopItem = document.createElement('li');
+  desktopItem.className = 'nav__list-item';
+  function placeSearch() {
+    desktopItem.remove();
+    if (compact.matches && mobileSlot) mobileSlot.prepend($entry[0]);
+    else if (desktopSlot) {
+      desktopItem.append($entry[0]);
+      desktopSlot.prepend(desktopItem);
+    } else document.body.append($entry[0]);
+  }
+  placeSearch();
+  compact.addEventListener('change', placeSearch);
   const $input = $('.omnibar input') as JQuery<HTMLInputElement>;
 
   const prefix = window.location.pathname.startsWith('/d/') ? `/d/${UiContext.domainId}` : '';
@@ -39,7 +54,7 @@ export default new AutoloadPage('omnibar', () => {
     setSearching = set;
     return (
       <>
-        {searching && <div>Searching...</div>}
+        {searching && <div role="status">正在搜索…</div>}
         {pdocs.length > 0 && <div className="omnibar-content-title">{i18n('Problems')}</div>}
         {pdocs.map((i) => ({ ...i, base: i.domainId !== UiContext.domainId ? `/d/${i.domainId}` : prefix })).map(({
           domainId, docId, pid, title, nSubmit, nAccept, base,
@@ -91,6 +106,7 @@ export default new AutoloadPage('omnibar', () => {
   async function search(query: string) {
     if (!query?.trim()) {
       pdocs = [];
+      udocs = [];
       setSearching?.(false);
       return;
     }

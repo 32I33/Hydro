@@ -506,3 +506,49 @@ html body .ax-user-menu:before {
     text-align: center;
   }
 }
+
+/* Search shares the navigation row on phones and desktops. */
+html body :is(.ax-nav, .header--mobile) .omnibar-toggle {
+  position: static;
+  display: inline-grid;
+  vertical-align: middle;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: var(--ax-frame);
+  border-radius: var(--ax-radius);
+  box-shadow: var(--ax-shadow-1);
+  color: var(--ax-ink);
+  background: var(--ax-surface);
+  cursor: pointer;
+}
+html body :is(.ax-nav, .header--mobile) .omnibar-toggle:hover { background: var(--ax-primary-soft); }
+html body .omnibar-toggle:focus-visible { outline: var(--ax-focus); outline-offset: 3px; }
+html body .omnibar { background: rgb(20 27 45 / 46%); }
+html body .omnibar-main { width: min(750px, calc(100vw - 32px)); }
+html body .omnibar-main > div:first-child input,
+html body .omnibar-content-section {
+  background: var(--ax-surface);
+  color: var(--ax-ink);
+  border: var(--ax-frame);
+  border-radius: var(--ax-radius);
+  box-shadow: var(--ax-shadow-2);
+}
+html body .omnibar-main > div:first-child input:focus { box-shadow: 0 0 0 3px var(--ax-primary-soft); }
+html body #omnibar-content { padding: var(--ax-space-xs); }
+html body .omnibar-content-section:hover { background: var(--ax-surface-2); color: var(--ax-primary); }
+html body :is(.omnibar-content-title, #omnibar-content [role="status"]) {
+  display: inline-block;
+  width: auto;
+  padding: 6px 12px;
+  font-size: 15px;
+  color: var(--ax-surface);
+  background: var(--ax-ink);
+  border-radius: var(--ax-radius-sm);
+}
+@media (max-width: 600px) {
+  html body .header--mobile .float-right { display: flex; align-items: center; gap: var(--ax-space-md); }
+}
+@media print {
+  html body :is(.ax-nav, .header--mobile) .omnibar-toggle { display: none; }
+}

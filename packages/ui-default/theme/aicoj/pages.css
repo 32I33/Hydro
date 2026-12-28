@@ -223,7 +223,7 @@ html body button.menu__link.active:hover {
 }
 html body a.menu__link.active .icon,
 html body button.menu__link.active .icon {
-  color: #fff;
+  color: var(--ax-on-bright);
 }
 
 /* 右上角用户菜单里的激活项 */
@@ -562,11 +562,49 @@ html body .data-table:not(.ax-table) .record-status--icon {
   outline: none;
 }
 
-/* 复选框 / 补充链接（stylus 侧带 !important 的白字，这里必须同样加权重） */
-.layout--immersive body label.inverse.material.checkbox {
-  color: var(--ax-text-2) !important;
-  border-color: rgba(20, 27, 45, .4) !important;
+/* Keep the image, input, and keyboard-accessible refresh action together. */
+.layout--immersive body .ax-captcha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(42%, 132px);
+  align-items: end;
+  gap: var(--ax-space-sm);
 }
+.layout--immersive body .ax-captcha label.inverse.material.textbox { margin: 0; min-width: 0; }
+.layout--immersive body .ax-captcha label.inverse.material.textbox input { text-transform: uppercase; margin-bottom: 0; }
+.layout--immersive body #ax-login-captcha {
+  width: 100%;
+  height: 40px;
+  border: var(--ax-frame);
+  border-radius: var(--ax-radius-sm);
+  background: var(--ax-surface-2);
+  object-fit: contain;
+  cursor: pointer;
+}
+.layout--immersive body .ax-login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-block: 4px 10px;
+}
+.layout--immersive body .ax-remember,
+.layout--immersive body #ax-login-captcha-refresh {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ax-control-height);
+  color: var(--ax-text-2);
+  font: 600 13px var(--ax-font-body);
+  cursor: pointer;
+}
+.layout--immersive body #ax-login-captcha-refresh {
+  color: var(--ax-primary);
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+.layout--immersive body #ax-login-captcha-refresh:hover { text-decoration: underline; }
+.layout--immersive body label.inverse.material.textbox input,
+.layout--immersive body .button.inverse { min-height: 40px; font-size: 16px; }
 .layout--immersive body .supplementary.inverse,
 .layout--immersive body .supplementary.inverse a,
 .layout--immersive body .supplementary a {
@@ -1324,11 +1362,6 @@ html body .ax-pt__label {
   letter-spacing: .04em;
   color: var(--ax-muted);
 }
-/* 编程页是固定视口工作区，右下角气泡会和自测输出框重叠，这里收起来 */
-html body:has(.ax-submit) .omnibar-toggle {
-  display: none !important;
-}
-
 /* 记录行时间列收窄：只显示 11月3日 16:22 */
 html body .ax-rec__row {
   grid-template-columns: 116px minmax(0, 1fr) 96px;
@@ -1808,14 +1841,6 @@ html body .ax-pt__result .ax-console__empty {
   color: var(--ax-primary);
   font-weight: 700;
 }
-@media (max-width: 600px) {
-  /* 主入口页已有搜索或导航，浮动按钮会盖住正文及操作。 */
-  :is(.page--landing, .page--homepage, .page--problem_main, .page--problem_detail, .page--problem_submit,
-      .page--ai_coach_growth, .page--ai_coach_teacher, .page--ai_coach_teacher_page, .page--ai_coach_report, .page--ai_coach_reports_page) .omnibar-toggle {
-    display: none;
-  }
-}
-
 html body .ax-first-failure {
   border-left: 4px solid var(--ax-red);
   padding: var(--ax-space-md) var(--ax-space-lg);
@@ -1830,3 +1855,45 @@ html body .ax-first-failure {
 .ax-mismatch span:last-child code { color: var(--ax-green); }
 .ax-case-list summary { padding: 10px 0; cursor: pointer; font-weight: 600; }
 .ax-case-list { overflow-x: auto; }
+
+/* Recoverable errors share the normal layout and can grow with the details. */
+html body .ax-error {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--ax-space-xl);
+  max-width: 700px;
+  margin: clamp(16px, 6vh, 60px) auto;
+  padding: clamp(18px, 4vw, 36px);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+html body .ax-error img { image-rendering: pixelated; }
+html body .ax-error > div { flex: 1 1 280px; min-width: 0; }
+html body .ax-error h1 { font-size: 24px; font-weight: 800; }
+html body .ax-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ax-space-md);
+  margin-block: var(--ax-space-lg) var(--ax-space-xl);
+}
+html body .ax-error details {
+  padding-top: var(--ax-space-md);
+  border-top: var(--ax-divider);
+  font-size: 14px;
+  color: var(--ax-muted);
+}
+html body .ax-error summary { cursor: pointer; }
+
+/* The status table has fixed column widths even when the OS and CPU are hidden. */
+html.page--status body .section__tab-main {
+  overflow-x: auto;
+  max-width: 100%;
+}
+html.page--status body .section__body pre {
+  padding: var(--ax-space-md);
+  border-radius: var(--ax-radius-sm);
+  background: var(--ax-surface-2);
+  color: var(--ax-ink);
+  overflow-wrap: anywhere;
+}

@@ -1,9 +1,6 @@
 # AICOJ 主题规范 · Pixel Arcade
 
-> 这份文档描述 **当前线上真正跑着的界面**（`http://localhost:8080`），不是设计稿也不是规划。
-> 权威数值在 [`tokens.css`](./tokens.css)；本文解释「为什么这么定、什么时候该用哪一个、改的时候别踩什么」。
-> 位置：`D:\ACAI\Hydro\packages\ui-default\theme\aicoj\THEME.md`
-> 最后校准：2026-11-03，逐条对照 CSS 原文 + 1280×800 实机截图核过。
+主站 `packages/ui-default` 与 AI 教练页面共同使用浅色主题。颜色、字号、间距和投影以 [tokens.css](./tokens.css) 为准。部署前请在目标环境检查编译产物和实际页面。
 
 ---
 
@@ -23,7 +20,7 @@
 4. **一格橙色**：`--ax-primary-bright`（`#ff5e1a`）只给「当前状态 / 主操作 / 关键数字」，同一屏不超过 3 处大面积橙。
 5. **等宽字 = 机器语言**：编号、计数、时间、内存、标签、小标签一律 `--ax-font-mono` + 大写 + 字距，正文永远不用等宽。
 6. **像素只做点缀**：吉祥物 28–60px（`image-rendering: pixelated`）、网格纸 26px 一格。不做大面积像素纹理。
-7. **中文优先排版**：正文 15px / 行高 1.65；标题字 Space Grotesk 只吃西文与数字，中文回落到 PingFang SC / 微软雅黑。
+7. **中文优先排版**：正文 15px / 行高 1.65；标题字 Segoe UI 只吃西文与数字，中文回落到 PingFang SC / 微软雅黑。
 
 ---
 
@@ -41,7 +38,7 @@
 | `--ax-ink` | `#141b2d` | 正文、边框、标题 |
 | `--ax-ink-soft` | `#293043` | 次级标题、表头文字 |
 | `--ax-text-2` | `#5b4138` | 说明文字、AI 正文 |
-| `--ax-muted` | `#8f7066` | 元信息、占位符、未激活 tab |
+| `--ax-muted` | `#74594f` | 元信息、占位符、未激活 tab |
 | `--ax-line` | `#141b2d` | 所有 2px 描边 |
 | `--ax-line-soft` | `#e3beb3` | 极少数需要弱化描边处 |
 
@@ -76,12 +73,12 @@
 
 | 角色 | 字体 | 典型规格 |
 |---|---|---|
-| 标题 / 数字强调 | `Space Grotesk`（`--ax-font-head`） | 700–800，字距 `-0.01 ~ -0.02em` |
-| 正文 / 表单 | `Plus Jakarta Sans`（`--ax-font-body`） | 400–600，15px / 1.65 |
-| 机器语言（编号、时间、状态、标签） | `Space Mono`（`--ax-font-mono`） | 700，大写，字距 `.04 – .1em`，10–12px |
+| 标题 / 数字强调 | `Segoe UI`（`--ax-font-head`） | 700–800，字距 `-0.01 ~ -0.02em` |
+| 正文 / 表单 | `Segoe UI`（`--ax-font-body`） | 400–600，15px / 1.65 |
+| 机器语言（编号、时间、状态、标签） | `JetBrains Mono`（`--ax-font-mono`） | 700，大写，字距 `.04 – .1em`，10–12px |
 
-- 字体通过 Google Fonts 在 `templates/layout/html5.html:26` 引入（`display=swap`）。
-- 代码块 / Monaco 用 `--code-font-family`（用户在偏好里选的那套等宽字体）。
+- 正文和标题优先使用系统字体，等宽字体由本地构建打包。
+- 证据代码块用 `--ax-font-mono`，Monaco 用 `--code-font-family`（用户在偏好里选的那套等宽字体）。
 - **不要**用等宽字排正文；**不要**给中文标题加字距或全大写。
 
 实测字号：
@@ -114,7 +111,7 @@
 |---|---|
 | hover 抬起 | `transform: translate(-1px, -1px)` + 阴影加一档 |
 | 按下压平 | `transform: translate(2px, 2px)` + `box-shadow: none` |
-| 激活选中 | 换底色（墨底白字 / 橙底白字 / `--ax-primary-soft`），不再位移 |
+| 激活选中 | 换底色（墨底白字 / 亮橙底墨字 / `--ax-primary-soft`），不再位移 |
 
 ⚠️ 目前**没有** `prefers-reduced-motion` 兜底，属待补债务。
 
@@ -141,7 +138,7 @@
 
 | 组件 | 关键规格 |
 |---|---|
-| 主按钮 `.ax-btn--primary` | `padding 7px 14px`、13px/700、`2px` 墨边、橙底白字、`shadow-2`；hover 转深橙 `--ax-primary` + `shadow-3` |
+| 主按钮 `.ax-btn--primary` | `padding 7px 14px`、13px/700、`2px` 墨边、亮橙底墨字、`shadow-2`；hover 转深橙 `--ax-primary` + `shadow-3` |
 | 次按钮 `.ax-btn` | 白底墨字 + `shadow-1`；hover `--ax-surface-2` + 左上位移 + `shadow-2` |
 | 胶囊 `.ax-pill` | `padding 4px 11px`、12.5px/600、`999px`；`.is-active` 变墨底白字；计数后缀 10px 等宽 70% 透明 |
 | 题目标签 `.problem__tag-link` | `1.5px` 墨边胶囊、10.5px 等宽 700、纸白底；hover `--ax-primary-soft` |
@@ -156,7 +153,7 @@
 | 下拉框 `select` | 同上 + 两个 5px 小三角拼出的自绘箭头，不依赖系统外观 |
 | 顶栏 `.nav` | `sticky top 0`、高 64px、白底、底部 `2px` 墨线、z-index 500（Hydro 默认 `fixed`，这里改掉了） |
 | 品牌块 `.ax-brand` | 墨边 + `shadow-1`，内嵌 28px 像素吉祥物；`AICOJ` 17px/800 橙色 + `Pixel Arcade` 9px 等宽大写副标 |
-| 导航项 `.ax-nav__item` | `8px 14px`、600、`2px` 透明边；hover 浅底加墨边；`.nav--active` = 橙底白字 + `shadow-2` |
+| 导航项 `.ax-nav__item` | `8px 14px`、600、`2px` 透明边；hover 浅底加墨边；`.nav--active` = 亮橙底墨字 + `shadow-2` |
 | 用户菜单 `.ax-user-menu` | 宽 340px、`shadow-4`、头部浅底卡（44px 头像 + 16px 名 + 11px 等宽 UID + 角色胶囊） |
 | 页脚 `.footer` | 白底、顶部 `2px` 墨线 + 6px 像素条（`repeating-linear-gradient` 26px 橙 + 6px 墨），标题等宽 12px 大写 + 8px 橙色方块 |
 | 提示卡 `.ax-hint` | 白卡 + `shadow-3`，36px 像素头像，头部下方用 `2px dashed` 分隔 |
@@ -200,43 +197,31 @@
 | `base.css` | 底色、`#panel`、字体、链接、`.section`、滚动条、页脚 |
 | `nav.css` | 顶栏、品牌、导航项、AC 药丸、头像与用户菜单 |
 | `components.css` | 按钮、搜索条、胶囊、列表/表格、分页、原生控件收口 |
+| `controls.css` | 设置表单、对话框、通知、页签和键盘焦点 |
 | `problem.css` | 题目详情页（标题行、tabs、标签、侧栏、样例） |
 | `camp.css` | 训练/作业/比赛的页头、卡片网格、比赛 hero |
 | `pages.css` | 其余页面 + 在线编程页 + 提示卡 + 沉浸页 + 用户页（最大，1500+ 行） |
+| `home.css` | 首页与首页卡片 |
 
-**加载顺序**：`theme/default.js:29-35` 依次 import（位于 `dark.styl` 之后）；随后才 `require.context` 加载所有 `*.page.styl`。这就是**所有选择器都写 `html body` 前缀**的原因——否则会被后加载的页面样式压回去。
+**加载顺序**：`theme/default.js` 依次 import（位于 `dark.styl` 之后）；随后才 `require.context` 加载所有 `*.page.styl`。这就是**所有选择器都写 `html body` 前缀**的原因——否则会被后加载的页面样式压回去。
 
-**缓存**：DEV 环境样式表链接写死在 `templates/layout/html5.html:48`（`?v=N`）。**每次改 CSS 必须手工 bump**，否则浏览器继续用旧表。`default.theme.js` 还会额外注入一份旧副本 `?ed6506`，也是“改了没生效”的常见误判来源。
+### 共用组件
 
-**构建与验证**：
+- 亮橙色背景配 `--ax-on-bright`，深橙色悬停背景配白字。文字与底色的对比度至少为 4.5∶1。状态和错误提示需同时保留文字。
+- 在独立 React 挂载点使用 `components/SiteProvider.tsx`。它与服务端共用浅色方案，避免浏览器保留的历史深色偏好覆盖弹窗和通知。
+- 插件的成长档案、个人报告、全部诊断、班级周结和运维台引入 `partials/coach_workspace_style.html`，外层带 `ax-workspace`。不要对嵌入答题区的组件套用整页边距。代码底色、正文、行号依次使用 `--ax-code-bg`、`--ax-code-text`、`--ax-code-ln`。
+- 系统错误页、邮件和导出的成绩表需要脱离主站样式独立展示。修改主题时同步检查这些模板。生产环境的系统错误页不输出调用栈。
 
-```powershell
-cd D:\ACAI\Hydro
-yarn build:ui                      # 约 14s，产出 public/theme-4.58.5.css
+### 构建和验收
 
-powershell -ExecutionPolicy Bypass -File D:\ACAI\local\stop-dev.ps1
-Start-Process powershell -ArgumentList '-ExecutionPolicy','Bypass','-File','D:\ACAI\local\start-dev.ps1','-SkipDb','-Dev'
-```
-
-- 只改 CSS：构建 + bump 版本号即可，不必重启（模板改动才要重启）。
-- 验收方式：1280×800 截图 + 用 DevTools 读 computed style（颜色/字号/边框/圆角），不要只看“看起来对”。
-- 编辑含中文的源文件请用 Python `io.open(encoding='utf-8')`，PowerShell 5.1 会把中文写成乱码（本项目已经踩过两次，`index.ts` 和 `tokens.css` 都留下过痕迹）。
-
----
-
-## 10. 已知债务
-
-1. `default.theme.js` 仍注入 `/theme-4.58.5.css?ed6506` 旧副本，与新表并存（靠 `!important` 与显式链接压过，未清理）。
-2. `components.css:249` 斑马纹 `rgba(242,243,255,.5)` 是冷紫调残留，应换暖色。
-3. `tokens.css` 文件头注释、`templates/layout/html5.html:8` 的 Jinja 注释都是早期 PowerShell 写入的 mojibake（值本身正常，纯注释）。
-4. 没有 `prefers-reduced-motion` 兜底。
-5. `.data-table:not(.ax-table)` 与 `.ax-table` 两套表格样式并存，靠 `:not()` 分工，新增表格时容易选错。
-6. 深色版**未做**：`html5.html:8` 强制 `theme = 'light'`，`--ax-*` 没有暗色覆盖。
-7. 导航 `管理域` 尚未按「学园」改名；`record_main` 标签是「记录」而非「评测记录」。
+1. 在仓库根目录执行 `node --test test/*.test.mjs` 与 `yarn build:ui`。插件仓库执行 `HYDRO_ROOT=/path/to/Hydro npm test` 和 `node scripts/check-hydro-templates.mjs /path/to/Hydro`。
+2. 样式、脚本更新时同步修改 `templates/layout/html5.html` 中对应的资源版本。开发环境会加载 `default.theme.js`，还要检查生产环境的独立 CSS 链接。
+3. 在 320、390、768 和 1366 像素宽度下检查表单、搜索、列表、弹窗和 AI 面板。检查页面没有横向溢出，宽表可在容器内滚动，键盘可打开、选择和关闭筛选项。检查勾选、焦点、禁用、错误和空状态。
+4. 对照浏览器最终计算样式和截图。发布后使用学生与教师账号复核权限、真实提交和生成中的报告。
 
 ---
 
-## 11. 改 UI 的检查清单
+## 10. 改 UI 的检查清单
 
 - [ ] 新颜色是不是只在 `tokens.css` 里加变量，而不是在页面里写死 `#xxxxxx`
 - [ ] 描边是不是 `2px`+`--ax-line`，阴影是不是无模糊硬投影

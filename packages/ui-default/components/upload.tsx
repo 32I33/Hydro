@@ -1,8 +1,9 @@
-import { MantineProvider, Progress } from '@mantine/core';
+import { Progress } from '@mantine/core';
 import $ from 'jquery';
 import React from 'react';
 import { Dialog } from 'vj/components/dialog/index';
 import Notification from 'vj/components/notification';
+import SiteProvider from 'vj/components/SiteProvider';
 import {
   delay, i18n, pjax, request, tpl,
 } from 'vj/utils';
@@ -30,7 +31,7 @@ export default async function uploadFiles(endpoint = '', files: File[] | FileLis
     React.useEffect(() => {
       render = () => setRender((r) => r + 1);
     }, []);
-    return <MantineProvider>
+    return <SiteProvider>
       <div
         style={{
           textAlign: 'center', marginBottom: '5px', color: 'gray', fontSize: 'small',
@@ -43,7 +44,7 @@ export default async function uploadFiles(endpoint = '', files: File[] | FileLis
         }}
       >{fileLabel}</div>
       <Progress value={fileProgress} />
-    </MantineProvider>;
+    </SiteProvider>;
   }
 
   const dialog = new Dialog({

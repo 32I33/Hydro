@@ -37,7 +37,7 @@
   <form method="get" name="filter-form" action="{{ url('training_main') }}" class="ax-search">
     <div class="ax-search__field">
       <span class="icon icon-search"></span>
-      <input type="text" name="q" value="{{ q }}" placeholder="搜索训练计划名称或知识点…">
+      <input type="text" name="q" aria-label="搜索训练计划" value="{{ q }}" placeholder="搜索训练计划名称或知识点…">
     </div>
     <button type="submit" class="ax-btn ax-btn--primary">搜索</button>
   </form>

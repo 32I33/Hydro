@@ -1,11 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
 import 'jquery.easing';
 
-import { MantineProvider, Popover } from '@mantine/core';
+import { Popover } from '@mantine/core';
 import $ from 'jquery';
 import { chunk } from 'lodash';
 import * as React from 'react';
 import ReactDOM from 'react-dom/client';
+import SiteProvider from 'vj/components/SiteProvider';
 import { AutoloadPage } from 'vj/misc/Page';
 import { request } from 'vj/utils';
 
@@ -79,9 +80,9 @@ function Reaction({ payload, ele }) {
 const reactionPage = new AutoloadPage('reactionPage', () => {
   const canUseReaction = $('[data-op="react"]').length > 0;
   $('[data-op="react"]').each((i, e) => {
-    ReactDOM.createRoot(e).render(<MantineProvider>
+    ReactDOM.createRoot(e).render(<SiteProvider>
       <Reaction payload={$(e).data('form')} ele={$(`.reactions[data-${$(e).data('form').nodeType}='${$(e).data('form').id}']`)} />
-    </MantineProvider>);
+    </SiteProvider>);
   });
   $(document).on('click', '.reaction', async (e) => {
     if (!canUseReaction) {

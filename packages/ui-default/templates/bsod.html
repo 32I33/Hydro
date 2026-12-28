@@ -1,35 +1,55 @@
-﻿<!DOCTYPE html>
-<html>
-    <head>
-        <title>AICOJ System Error</title>
-        <meta http-equiv="content-type" content="text/html; charset=UTF-8">
-        <style type="text/css">
-            body {
-                background: #272822;
-                padding-top: 100px;
-            }
-            pre {
-                font-family: "monaco", "Consolas", "Source Code Pro", "Courier New", monospace;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="code-content" style="text-align: center">
-            <pre style="font-size: 18px; line-height: 125%; display: inline-block; text-align: left; white-space: pre-wrap; word-wrap: break-word;">
-<span style="color: #75715e">#include &lt;string.h&gt;</span>
-<span style="color: #66d9ef">int</span> <span style="color: #a6e22e">main</span><span style="color: #f8f8f2">()</span> <span style="color: #f8f8f2">{</span>
-  <span style="color: #66d9ef">char</span> <span style="color: #f8f8f2">answer[</span><span style="color: #ae81ff">42</span><span style="color: #f8f8f2">];</span>
-  <span style="color: #f8f8f2">strcpy(answer,</span> <span style="color: #e6db74">&quot;undefined will tell you the answer to life the universe and everything,&quot;</span><span style="color: #f8f8f2">);</span>
-  <span style="color: #f8f8f2">strcpy(answer,</span> <span style="color: #e6db74">&quot;but first of all, she is very sorry that AICOJ meets some issues now.&quot;</span><span style="color: #f8f8f2">);</span>
-  <span style="color: #f8f8f2">strcpy(answer,</span> <span style="color: #e6db74">&quot;please <a href="javascript:window.location.reload()" style="color: #e6db74" title="Try again">wait patiently</a>, or <a style="color: #e6db74" href="mailto:i@undefined.moe">contact undefined</a> impatiently about this error.&quot;</span><span style="color: #f8f8f2">);</span>
-  <span style="color: #66d9ef">return</span> <span style="color: #ae81ff">0</span><span style="color: #f8f8f2">;</span>
-<span style="color: #f8f8f2">}</span>
-<span style="color: #75715e">/*</span>
-<span style="color: #75715e">{{ handler.request.hostname }}{{ handler.request.originalPath|default(handler.request.path) }}</span>
-<span style="color: #75715e">{{ error.message }}</span>
-<span style="color: #75715e">{{ error.stack }}</span>
-<span style="color: #75715e">*/</span>
-</pre>
-        </div>
-    </body>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>服务暂时不可用 · AICOJ</title>
+  {# This fallback must work even when the asset server is unavailable. #}
+  <style>
+    body {
+      margin: 0;
+      padding: 12vh 20px;
+      background: #faf9f4;
+      color: #141b2d;
+      font: 16px/1.75 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main {
+      max-width: 34rem;
+      margin: auto;
+      padding: clamp(20px, 5vw, 36px);
+      border: 2px solid #141b2d;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 4px 4px 0 #141b2d;
+    }
+    strong { color: #aa3600; font: bold 14px monospace; }
+    h1 { font-size: 24px; margin: 8px 0; }
+    p { margin: 0 0 20px; color: #5b4138; }
+    a {
+      display: inline-block;
+      background: #ff5e1a;
+      border: 2px solid #141b2d;
+      border-radius: 10px;
+      box-shadow: 2px 2px 0 #141b2d;
+      color: inherit;
+      padding: 6px 16px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    a:hover, a:focus-visible { background: #aa3600; color: white; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <strong>AICOJ / 500</strong>
+    <h1>服务暂时不可用</h1>
+    <p>请稍后再试。如果仍然打不开，请把当前页面地址和出错时间告诉老师。</p>
+    <a href="/">返回首页</a>
+    {% if process.env.DEV %}
+      <pre>{{ error.message|escape }}
+{{ error.stack|escape }}</pre>
+    {% endif %}
+  </main>
+</body>
 </html>

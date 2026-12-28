@@ -188,10 +188,16 @@
 
   function syncLabel(sel, btn, pop) {
     var opt = sel.options[sel.selectedIndex];
-    btn.firstChild.nodeValue = opt ? opt.text : '';
+    var label = opt ? opt.text : '';
+    btn.firstChild.textContent = label;
+    var caption = sel.closest('label');
+    var name = sel.getAttribute('aria-label') || (caption && caption.firstChild.textContent.trim());
+    btn.setAttribute('aria-label', [name, label].filter(Boolean).join(' · '));
     if (pop) {
       Array.prototype.forEach.call(pop.querySelectorAll('.ax-sel__opt'), function (o) {
-        o.classList.toggle('is-on', o.getAttribute('data-value') === sel.value);
+        var active = o.getAttribute('data-value') === sel.value;
+        o.classList.toggle('is-on', active);
+        o.setAttribute('aria-selected', String(active));
       });
     }
   }
@@ -209,7 +215,8 @@
 
   function enhance(sel) {
     if (sel.dataset.axSelEnhanced) return;
-    if (sel.multiple || sel.size > 1) return;
+    // Cropped dashboard panels need the browser's own top-layer option list.
+    if (sel.multiple || sel.size > 1 || sel.closest('.ax-workspace')) return;
     if (sel.options.length < 2) return;
     var style = window.getComputedStyle(sel);
     if (style.display === 'none' || style.visibility === 'hidden') return;
@@ -222,7 +229,9 @@
     // 表单里的 select 常被 Foundation 设成 width:100%，包装层也照抄宽度，避免布局缩水。
     // 搜索条的排序下拉是 width:auto，照抄 69px 会把按钮文字和箭头挤出去 —— 跳过。
     var autoWidth = sel.classList && sel.classList.contains('ax-search__sort');
-    if (!autoWidth && style.display === 'block' && /^\d+(\.\d+)?px$/.test(style.width || '')) {
+    if (sel.closest('.select-container')) {
+      wrap.style.width = '100%';
+    } else if (!autoWidth && !sel.closest('.ax-toolbar') && style.display === 'block' && parseFloat(style.width)) {
       wrap.style.width = style.width;
       wrap.style.maxWidth = '100%';
     }
@@ -234,7 +243,8 @@
     btn.className = 'ax-sel__btn';
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
-    btn.appendChild(document.createTextNode(''));
+    btn.appendChild(document.createElement('span'));
+    sel.tabIndex = -1;
     var arrow = document.createElement('i');
     arrow.className = 'ax-sel__arrow';
     btn.appendChild(arrow);
@@ -254,6 +264,7 @@
       item.setAttribute('data-value', opt.value);
       item.setAttribute('role', 'option');
       item.setAttribute('aria-selected', opt.selected ? 'true' : 'false');
+      item.tabIndex = -1;
       item.textContent = opt.text;
       item.disabled = opt.disabled;
       item.addEventListener('click', function () {
@@ -272,39 +283,46 @@
     setTimeout(function () {
       if (!wrap.isConnected) return;
       var need = btn.scrollWidth;
-      if (need > wrap.clientWidth + 1) {
+      if (!sel.closest('.ax-toolbar, .select-container') && need > wrap.clientWidth + 1) {
         wrap.style.width = need + 'px';
         wrap.style.maxWidth = '100%';
       }
     }, 0);
 
+    function openList() {
+      closeAll(wrap);
+      pop.hidden = false;
+      wrap.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      pop.style.left = '0';
+      var bounds = pop.getBoundingClientRect();
+      if (bounds.right > window.innerWidth - 12) {
+        pop.style.left = Math.max(12 - bounds.left, window.innerWidth - 12 - bounds.right) + 'px';
+      }
+      var on = pop.querySelector('.is-on:enabled') || pop.querySelector('button:enabled');
+      if (on) on.focus();
+    }
+
+    wrap.addEventListener('focusout', function (ev) {
+      if (!wrap.contains(ev.relatedTarget)) closeAll();
+    });
     btn.addEventListener('click', function (ev) {
       ev.stopPropagation();
-      var willOpen = pop.hidden;
-      closeAll(wrap);
-      pop.hidden = !willOpen;
-      wrap.classList.toggle('is-open', willOpen);
-      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      if (willOpen) {
-        var on = pop.querySelector('.ax-sel__opt.is-on');
-        if (on) setTimeout(function () { on.focus(); }, 0);
-      }
+      if (pop.hidden) openList();
+      else closeAll();
     });
 
     btn.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') { closeAll(); btn.focus(); }
-      if (ev.key === 'ArrowDown' || ev.key === 'Enter' || ev.key === ' ') {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
         ev.preventDefault();
-        pop.hidden = false;
-        wrap.classList.add('is-open');
-        btn.setAttribute('aria-expanded', 'true');
-        var on = pop.querySelector('.ax-sel__opt.is-on') || pop.querySelector('.ax-sel__opt');
-        if (on) on.focus();
+        openList();
       }
     });
 
     pop.addEventListener('keydown', function (ev) {
       var items = Array.prototype.slice.call(pop.querySelectorAll('.ax-sel__opt:not([disabled])'));
+      if (!items.length) return;
       var idx = items.indexOf(document.activeElement);
       if (ev.key === 'Escape') { ev.preventDefault(); closeAll(); btn.focus(); return; }
       if (ev.key === 'ArrowDown') { ev.preventDefault(); (items[idx + 1] || items[0]).focus(); }

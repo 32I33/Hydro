@@ -1,9 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
-import { MantineProvider, Popover } from '@mantine/core';
+import { Popover } from '@mantine/core';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import TimeAgo from 'timeago-react';
 import { InfoDialog } from 'vj/components/dialog';
+import SiteProvider from 'vj/components/SiteProvider';
 import { AutoloadPage } from 'vj/misc/Page';
 import { i18n, request, tpl } from 'vj/utils';
 
@@ -71,9 +72,9 @@ const page = new AutoloadPage('discussionHistoryPage', () => {
     const url = $(e).data('raw-url');
     if (!url) return;
     ReactDOM.createRoot(e).render(
-      <MantineProvider>
+      <SiteProvider>
         <History payload={url} />
-      </MantineProvider>,
+      </SiteProvider>,
     );
   });
 });

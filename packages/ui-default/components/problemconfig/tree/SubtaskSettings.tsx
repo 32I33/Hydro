@@ -84,7 +84,7 @@ export function SubtaskSettings(props: SubtaskSettingsProps) {
         />
       </Group>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-        <Button color="blue" onClick={onConfirm}>{i18n('Save')}</Button>
+        <Button onClick={onConfirm}>{i18n('Save')}</Button>
       </div>
     </Modal>
     <Modal opened={depsOpen} onClose={() => setDepsOpen(false)} title={i18n('Set dependencies')}>
@@ -96,7 +96,7 @@ export function SubtaskSettings(props: SubtaskSettingsProps) {
         multi
       />
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-        <Button color="blue" onClick={onConfirm}>{i18n('Save')}</Button>
+        <Button onClick={onConfirm}>{i18n('Save')}</Button>
       </div>
     </Modal>
     <div style={{ paddingLeft: 22, display: 'flex', cursor: 'pointer', gap: 8 }} onClick={() => setOpen(true)}>
@@ -167,7 +167,7 @@ export function GlobalSettings() {
         />
       </Group>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-        <Button color="blue" onClick={onConfirm}>{i18n('Save')}</Button>
+        <Button onClick={onConfirm}>{i18n('Save')}</Button>
       </div>
     </Modal>
     <div style={{ paddingLeft: 22, display: 'flex', alignItems: 'center', cursor: 'pointer', gap: 8 }} onClick={() => setOpen(true)}>

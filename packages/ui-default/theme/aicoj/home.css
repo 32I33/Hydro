@@ -262,9 +262,9 @@ html body .axh-btn {
 html body .axh-btn:hover { transform: translate(-1px, -1px); box-shadow: var(--ax-shadow-2); }
 html body .axh-btn--primary {
   background: var(--ax-primary-bright);
-  color: #fff;
+  color: var(--ax-on-bright);
 }
-html body .axh-btn--primary:hover { background: var(--ax-primary); }
+html body .axh-btn--primary:hover { background: var(--ax-primary); color: var(--ax-surface); }
 html body .axh-hero__side {
   position: relative;
   z-index: 1;

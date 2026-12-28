@@ -1,0 +1,171 @@
+/* Shared Hydro controls. Keep the editor, viewport overlays and layout helpers
+   in charge of positioning, visibility and their own keyboard interactions. */
+html body .form__item > label {
+  color: var(--ax-ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+html body .form__item .select-container {
+  margin-bottom: var(--ax-space-lg);
+}
+html body .form__item .help-text {
+  margin-top: 0;
+  color: var(--ax-muted);
+  font: 13px/1.6 var(--ax-font-body);
+  overflow-wrap: anywhere;
+}
+html body .form__item :is(input.textbox, select, .ax-sel__btn),
+html body .dialog__action .button {
+  min-height: var(--ax-control-height);
+}
+html body .form__item :is(.textbox, select) {
+  border: var(--ax-frame);
+  padding-inline-start: var(--ax-space-sm);
+  font-size: 14px;
+}
+html body .form__item :is(.textbox, select):focus {
+  border-color: var(--ax-primary);
+  box-shadow: 0 0 0 3px var(--ax-primary-soft);
+}
+html body .form__item :is(.textbox, select):disabled {
+  background: var(--ax-surface-2);
+  border-color: var(--ax-surface-4);
+  color: var(--ax-muted);
+  cursor: not-allowed;
+}
+html body .form__item [aria-invalid="true"] {
+  border-color: var(--ax-red);
+}
+html body :is(.button, .ax-btn, .menu__link, .nav__item, summary, .main button, .footer a):focus-visible {
+  outline: var(--ax-focus);
+  outline-offset: 3px;
+}
+html body .menu__link:focus-visible {
+  outline-offset: -4px;
+}
+html body .button:disabled, html body .ax-btn:disabled {
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+html body .dialog.withBg {
+  background: rgb(20 27 45 / 46%);
+}
+html body .dialog.withBg .dialog__content {
+  box-sizing: border-box;
+  min-width: min(500px, calc(100vw - 32px));
+  max-width: min(900px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: clamp(16px, 4vw, 28px);
+  background: var(--ax-surface);
+  border: var(--ax-frame);
+  border-radius: var(--ax-radius-lg);
+  box-shadow: var(--ax-shadow-3);
+}
+html body .dialog__body {
+  color: var(--ax-text-2);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+html body .dialog__body h1 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ax-ink);
+}
+html body .dialog__action {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--ax-space-md);
+}
+html body .dialog__action button { margin: 0; }
+html body .notification,
+html body .mantine-Notification-root,
+html body .mantine-Popover-dropdown {
+  background: var(--ax-surface);
+  border: var(--ax-frame);
+  color: var(--ax-ink);
+  border-radius: var(--ax-radius);
+  box-shadow: var(--ax-shadow-2);
+  overflow-wrap: anywhere;
+}
+html body .notification {
+  max-width: calc(100vw - 40px);
+  padding: var(--ax-space-md) var(--ax-space-lg);
+  left: 16px;
+  bottom: 16px;
+}
+html body .notification-content h2 { color: var(--ax-ink); }
+html body .notification.success::before { color: var(--ax-green); }
+html body .notification.error::before { color: var(--ax-red); }
+html body .notification.warn::before { color: var(--ax-amber); }
+html body .notification.info::before { color: var(--ax-primary); }
+html body .mantine-Popover-arrow { border-color: var(--ax-line); }
+html body .section__tab-title { color: var(--ax-ink); font-weight: 700; }
+html body .section__tab-container:not(.immersive) .section__tab-header-item:hover {
+  border-color: var(--ax-primary);
+  background: var(--ax-surface-2);
+}
+html body .section__tab-container:not(.immersive) .section__tab-header-item:is(.selected, .tab--active) {
+  border-color: var(--ax-primary-bright);
+  color: var(--ax-primary);
+  font-weight: 700;
+  background: var(--ax-surface-2);
+}
+@media (max-width: 640px) {
+  html body .form__item :is(input.textbox, textarea.textbox, select) { font-size: 16px; }
+  html body .dialog__action .button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.button, .ax-btn, .ax-sel__btn, .ax-pill, .omnibar, .omnibar-toggle,
+      .ax-nav .nav__item, .ax-workspace button, .notification) {
+    transition-duration: 0s;
+  }
+}
+
+/* Problem configuration uses Mantine cards and dialogs (portals live under body). */
+html body .mantine-Card-root,
+html body .mantine-Modal-content {
+  border-radius: var(--ax-radius-lg);
+  border: var(--ax-frame);
+  background: var(--ax-surface);
+  box-shadow: var(--ax-shadow-2);
+}
+html body .mantine-Modal-header {
+  background: var(--ax-surface-2);
+  border-bottom: var(--ax-divider);
+  margin-bottom: var(--ax-space-md);
+}
+html body .mantine-Modal-title { font-weight: 700; }
+html body .mantine-Button-root:is(:not([data-variant]), [data-variant="filled"]):not(:disabled, [data-disabled]) {
+  border: var(--ax-frame);
+  border-radius: var(--ax-radius);
+  box-shadow: var(--ax-shadow-1);
+  background: var(--ax-primary-bright);
+  color: var(--ax-on-bright);
+}
+html body .mantine-Button-root:is(:not([data-variant]), [data-variant="filled"]):not(:disabled, [data-disabled]):hover {
+  background: var(--ax-primary);
+  color: var(--ax-surface);
+}
+html body .mantine-Tabs-tab[data-active] {
+  border-color: var(--ax-primary-bright);
+  color: var(--ax-primary);
+  font-weight: 700;
+}
+html body .mantine-SegmentedControl-root { background: var(--ax-surface-3); }
+html body .mantine-SegmentedControl-indicator { background: var(--ax-surface); }
+html body .mantine-Switch-body { display: flex; align-items: center; }
+html body .mantine-TextInput-input:not(:disabled, [data-error]) {
+  border: var(--ax-frame);
+  border-radius: var(--ax-radius-sm);
+  color: var(--ax-ink);
+  min-height: var(--ax-control-height);
+}
+html body .mantine-TextInput-input:focus-visible {
+  outline: var(--ax-focus);
+  outline-offset: 2px;
+}

@@ -17,7 +17,7 @@
   --ax-ink: #141b2d;
   --ax-ink-soft: #293043;
   --ax-text-2: #5b4138;
-  --ax-muted: #8f7066;
+  --ax-muted: #74594f;
 
   /* 描边 */
   --ax-line: #141b2d;
@@ -37,6 +37,16 @@
   --ax-yellow-soft: #ffdf92;
   --ax-red: #ba1a1a;
   --ax-red-soft: #ffdad6;
+
+  --ax-mint-soft: #d9fceb;
+  --ax-amber: #805100;
+  --ax-amber-soft: #fff3d6;
+  --ax-code-bg: var(--ax-ink);
+  --ax-code-text: #e6edf3;
+  --ax-code-ln: #a9b5c8;
+  --ax-focus: 3px solid var(--ax-primary);
+  --ax-frame: 2px solid var(--ax-line);
+  --ax-control-height: 38px;
 
   /* 主站与教练插件共用的内容层级 */
   --ax-on-bright: var(--ax-ink);
@@ -74,25 +84,29 @@
   --ax-gutter: 24px;
 
   /* 覆盖 Hydro 的默认语义变量，让原生组件也跟着换色 */
-  --primary-color: #aa3600;
-  --secondary-color: #006c47;
-  --text-1-color: #141b2d;
-  --text-2-color: #5b4138;
-  --text-3-color: #8f7066;
-  --background-color: #faf9f4;
-  --section-bg-color: #ffffff;
-  --border-color: #141b2d;
-  --menu-drop-bg-color: #ffffff;
+  --primary-color: var(--ax-primary);
+  --secondary-color: var(--ax-green);
+  --text-1-color: var(--ax-ink);
+  --text-2-color: var(--ax-text-2);
+  --text-3-color: var(--ax-muted);
+  --background-color: var(--ax-bg);
+  --section-bg-color: var(--ax-surface);
+  --border-color: var(--ax-ink);
+  --menu-drop-bg-color: var(--ax-surface);
   --default-font-family: var(--ax-font-body);
 
-  /* Mantine（ui-next / React 页面） */
-  --mantine-color-body: #faf9f4;
-  --mantine-color-text: #141b2d;
-  --mantine-color-dimmed: #8f7066;
-  --mantine-color-default-border: #141b2d;
-  --mantine-primary-color-filled: #ff5e1a;
-  --mantine-primary-color-filled-hover: #aa3600;
-  --mantine-color-dark-0: #141b2d;
-  --mantine-color-dark-6: #ffffff;
-  --mantine-color-dark-7: #faf9f4;
+  /* Mantine（ui-default 中的 React 组件） */
+  --mantine-color-body: var(--ax-bg);
+  --mantine-color-text: var(--ax-ink);
+  --mantine-color-dimmed: var(--ax-muted);
+  --mantine-color-default-border: var(--ax-ink);
+  --mantine-font-family: var(--ax-font-body);
+  --mantine-font-family-headings: var(--ax-font-head);
+  --mantine-font-family-monospace: var(--ax-font-mono);
+  /* Mantine uses white text for filled controls. */
+  --mantine-primary-color-filled: var(--ax-primary);
+  --mantine-primary-color-filled-hover: var(--ax-primary-wash);
+  --mantine-color-dark-0: var(--ax-ink);
+  --mantine-color-dark-6: var(--ax-surface);
+  --mantine-color-dark-7: var(--ax-bg);
 }
