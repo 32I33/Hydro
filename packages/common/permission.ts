@@ -19,6 +19,9 @@ export const PERM = {
     PERM_READ_PROBLEM_DATA: 1n << 10n,
 
     // Record
+    PERM_VIEW_COACH_REPORT: 1n << 71n,
+    PERM_FOLLOW_COACH_STUDENT: 1n << 72n,
+    PERM_MANAGE_COACH: 1n << 73n,
     PERM_VIEW_RECORD: 1n << 70n,
     PERM_READ_RECORD_CODE: 1n << 12n,
     PERM_READ_RECORD_CODE_ACCEPT: 1n << 66n,

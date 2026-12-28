@@ -52,6 +52,9 @@
       <li class="nav__list-item">
         <a href="{{ url('ai_coach_growth') }}" class="nav__item{% if axOnGrowth %} nav--active{% endif %}">成长档案</a>
       </li>
+      {% if handler.user.hasPerm(perm.PERM_VIEW_COACH_REPORT) %}
+      <li class="nav__list-item"><a href="{{ url('ai_coach_teacher_page') }}" class="nav__item{% if axPath.indexOf('/ai-coach/teacher') >= 0 %} nav--active{% endif %}">班级周报</a></li>
+      {% endif %}
     </ol>
 
     <ol class="nav__list nav__list--secondary ax-nav__right">
