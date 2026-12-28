@@ -386,3 +386,12 @@ html body .axh-empty {
   html body .axh-proof__item { border-right: 0; border-bottom: 1px dashed var(--ax-surface-4); }
   html body .axh-proof__item:last-child { border-bottom: 0; }
 }
+
+html body .axh-resources > summary {
+  padding: 12px 16px;
+  color: var(--ax-muted);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html body .axh-resources[open] > summary { border-bottom: 1px solid var(--ax-line); }

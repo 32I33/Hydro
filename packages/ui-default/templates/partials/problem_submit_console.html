@@ -143,6 +143,15 @@
     return 'is-fail';
   }
 
+  function outputMismatch(message) {
+    return /^On line (\d+): Read ([^,]+), expect (.+)$/i.exec(message);
+  }
+
+  function caseExplanation(message) {
+    var diff = outputMismatch(message);
+    return diff ? '第 ' + diff[1] + ' 行，实际 ' + diff[2] + '，预期 ' + diff[3].replace(/\.$/, '') : message;
+  }
+
   function caseRows(testCases) {
     if (!testCases || !testCases.length) return '';
     var first = testCases.findIndex(function (c) {
@@ -151,7 +160,7 @@
     if (first < 0) return caseTable(testCases);
     var c = testCases[first];
     var message = formatMsg(c.message);
-    var difference = /^On line (\d+): Read ([^,]+), expect (.+)$/i.exec(message);
+    var difference = outputMismatch(message);
     var detail = difference
       ? '<div class="ax-mismatch"><span>输出第 ' + esc(difference[1]) + ' 行</span>'
         + '<span>实际 <code>' + esc(difference[2]) + '</code></span>'
@@ -176,7 +185,7 @@
         + '<td><span class="ax-judge__pill ' + kind + '">' + esc(STATUS_TEXT[c.status] || ('状态 ' + c.status)) + '</span></td>'
         + '<td>' + (typeof c.time === 'number' ? Math.round(c.time) + ' ms' : '—') + '</td>'
         + '<td>' + (typeof c.memory === 'number' ? Math.max(1, Math.round(c.memory / 1024)) + ' MiB' : '—') + '</td>'
-        + '<td class="ax-judge__msg">' + esc(formatMsg(c.message)) + '</td>'
+        + '<td class="ax-judge__msg">' + esc(caseExplanation(formatMsg(c.message))) + '</td>'
         + '</tr>';
     });
     return out + '</tbody></table>';
@@ -293,8 +302,75 @@
   }
 
   // ---------- 提交 ----------
+  // 移动端只改变现有节点的布局。软键盘升起时按可视区域调整高度。
+  function setupEditorExpansion() {
+    var panel = form && form.closest('.ax-editor');
+    var exit = panel && panel.querySelector('.ax-editor__exit');
+    if (!exit || !window.matchMedia) return function () {};
+    var mobile = window.matchMedia('(max-width: 1180px)');
+    var viewport = window.visualViewport;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ax-editor__expand';
+    button.textContent = '全屏';
+    button.setAttribute('aria-pressed', 'false');
+    exit.before(button);
+    var expanded = false;
+
+    function fitEditor() {
+      if (expanded && viewport) {
+        panel.style.setProperty('--editor-height', viewport.height + 'px');
+        panel.style.setProperty('--editor-top', viewport.offsetTop + 'px');
+      }
+      if (window.editor && window.editor.layout) window.editor.layout();
+    }
+    function onKey(event) {
+      if (event.key === 'Escape' && !event.defaultPrevented) collapse();
+    }
+    function collapse() {
+      if (!expanded) return;
+      expanded = false;
+      panel.classList.remove('is-expanded');
+      panel.style.removeProperty('--editor-height');
+      panel.style.removeProperty('--editor-top');
+      button.textContent = '全屏';
+      button.setAttribute('aria-pressed', 'false');
+      document.removeEventListener('keydown', onKey);
+      mobile.removeEventListener('change', collapse);
+      if (viewport) {
+        viewport.removeEventListener('resize', fitEditor);
+        viewport.removeEventListener('scroll', fitEditor);
+      }
+      fitEditor();
+      if (mobile.matches) button.focus({ preventScroll: true });
+    }
+    button.addEventListener('click', function () {
+      if (expanded) return collapse();
+      if (!mobile.matches) return;
+      expanded = true;
+      panel.classList.add('is-expanded');
+      button.textContent = '收起';
+      button.setAttribute('aria-pressed', 'true');
+      document.addEventListener('keydown', onKey);
+      mobile.addEventListener('change', collapse);
+      if (viewport) {
+        viewport.addEventListener('resize', fitEditor);
+        viewport.addEventListener('scroll', fitEditor);
+      }
+      fitEditor();
+      if (window.editor && window.editor.focus) window.editor.focus();
+    });
+    return collapse;
+  }
+  var collapseEditor = setupEditorExpansion();
+
   function doSubmit() {
     if (submitting || !form) return;
+    collapseEditor();
+    if (window.matchMedia('(max-width: 1180px)').matches) {
+      judgeBox.hidden = false;
+      requestAnimationFrame(function () { judgeBox.scrollIntoView({ block: 'center' }); });
+    }
     var code = codeValue();
     if (!code.trim()) {
       activate('records');

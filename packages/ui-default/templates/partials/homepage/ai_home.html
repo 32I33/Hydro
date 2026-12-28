@@ -4,16 +4,16 @@
 <div class="axh-home" data-axh-home>
   <section class="axh-hero">
     <div>
-      <div class="axh-hero__label">Today · 你的 AI 学伴</div>
+      <div class="axh-hero__label">今日练习</div>
       <h2 class="axh-hero__title" data-axh-title>今天的练习</h2>
       <p class="axh-hero__desc" data-axh-desc>正在读取你最近的表现…</p>
       <div class="axh-hero__stats">
-        <div class="axh-hero__stat"><b data-axh-problems>–</b><span>刷过的题</span></div>
+        <div class="axh-hero__stat"><b data-axh-problems>–</b><span>已练习题目</span></div>
         <div class="axh-hero__stat"><b data-axh-patterns>–</b><span>待巩固的错因</span></div>
         <div class="axh-hero__stat"><b data-axh-mastery>–</b><span>已练习知识点</span></div>
       </div>
       <div class="axh-hero__actions">
-        <a class="axh-btn" href="{{ url('problem_main') }}">去题库挑一题</a>
+        <a class="axh-btn" data-axh-next href="{{ url('problem_main') }}">开始练习</a>
         <a class="axh-btn" href="{{ url('ai_coach_growth') }}">看成长档案</a>
       </div>
     </div>
@@ -78,17 +78,21 @@
     .then(function (p) {
       var totals = p.totals || {};
       var pats = (p.activePatterns || []).slice(0, 3);
-      var mas = (p.mastery || []).slice(0, 4);
+      var practiced = (p.skillMatrix || []).filter(function (m) { return m.total > 0; });
+      var mas = (practiced.length ? practiced : (p.mastery || [])).slice(0, 4);
       nProb.textContent = totals.distinctProblems == null ? '–' : totals.distinctProblems;
       nPat.textContent = (p.activePatterns || []).length;
       nMas.textContent = (p.mastery || []).length;
 
       root.querySelector('.axh-grid').hidden = !pats.length && !mas.length;
+      var next = root.querySelector('[data-axh-next]');
       if (pats.length) {
+        next.href = '{{ url("ai_coach_patterns_page") }}';
+        next.textContent = '回看错因';
         var top = pats[0];
         titleEl.textContent = '今天先把「' + (top.displayName || shortTag(top.patternKey)) + '」弄明白';
         descEl.textContent = '这一类错法已经在 ' + (top.problemCount || 1) + ' 道题里出现 '
-          + (top.submissionCount || 1) + ' 次。建议先做 2 道同类题，再回到原来那道。';
+          + (top.submissionCount || 1) + ' 次。先回看当时的代码，写出一个能复现错误的输入，再改正并自测。';
         patList.innerHTML = pats.map(function (x) {
           return '<li><b>' + esc(x.displayName || shortTag(x.patternKey)) + '</b>'
             + '<span>' + (x.problemCount || 0) + ' 道题 · ' + (x.submissionCount || 0) + ' 次</span>'
@@ -96,7 +100,9 @@
         }).join('');
       } else {
         titleEl.textContent = totals.distinctProblems ? '今天再练一道题' : '从第一道题开始';
-        descEl.textContent = '在题库选择入门题，读完样例后试着用 C++11 写出答案，先自测再提交。';
+        descEl.textContent = totals.distinctProblems
+          ? '先独立写出思路，用样例和自己设计的一组输入自测，再提交代码。'
+          : '读完样例，用 C++11 写出答案。先自测一次，再提交第一份代码。';
         empty(patList, '提交后如果遇到反复出现的错误，可以在这里复习。');
       }
 
@@ -106,17 +112,17 @@
           var bad = m.failedProblems || 0;
           var total = ok + bad || 1;
           var pct = Math.round((ok / total) * 100);
-          var cls = m.state === 'mastered' || pct >= 70 ? 'axh-bar__fill axh-bar__fill--ok' : 'axh-bar__fill';
-          return '<li><b>' + esc(shortTag(m.tagId)) + '</b>'
+          var cls = m.state === 'stable' || m.state === 'transfer' ? 'axh-bar__fill axh-bar__fill--ok' : 'axh-bar__fill';
+          return '<li><b>' + esc(m.name || m.displayName || shortTag(m.tagId)) + '</b>'
             + '<span class="axh-bar"><span class="axh-bar__track"><span class="' + cls + '" style="width:' + pct + '%"></span></span></span>'
             + '<i>' + ok + '✓ / ' + bad + '✗</i></li>';
         }).join('');
       } else {
-        empty(masList, '还没有带证据的知识点。');
+        empty(masList, '通过带知识点的题目后，这里会更新。');
       }
     })
     .catch(function () {
-      titleEl.textContent = '今天的练习';
+      titleEl.textContent = '先从一道题开始';
       descEl.textContent = 'AI 助教暂时没有连上（或还没配置）。可以先去题库挑一道题，做完再看诊断。';
       empty(patList, '暂时读不到诊断记录。');
       empty(masList, '暂时读不到成长档案。');

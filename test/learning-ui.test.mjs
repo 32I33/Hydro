@@ -57,3 +57,51 @@ test('a single mismatch still explains the actual and expected output without a 
     assert.match(html, /预期 <code>3<[/]code>/);
     assert.doesNotMatch(html, /<details/);
 });
+
+test('case messages translate numeric mismatches but keep other judge messages escaped', () => {
+    const html = caseRows([{ status: 2, message: 'On line 7: Read -1, expect 3.' },
+        { status: 2, message: 'expected <result>' }]);
+    assert.match(html, /第 7 行，实际 -1，预期 3</);
+    assert.doesNotMatch(html, /On line/);
+    assert.match(html, /expected &lt;result&gt;/);
+});
+
+test('mobile expansion preserves the form, adapts to viewport and exits on Escape or desktop', () => {
+    const events = new Map();
+    const target = {
+        addEventListener(name, fn) { events.set(name, fn); },
+        removeEventListener(name, fn) { if (events.get(name) === fn) events.delete(name); },
+    };
+    const screen = { ...target, matches: true };
+    const button = { ...target, setAttribute(name, value) { this[name] = value; }, focus() {} };
+    const style = {
+        setProperty(name, value) { this[name] = value; },
+        removeProperty(name) { delete this[name]; },
+    };
+    const panel = {
+        querySelector: () => ({ before(node) { assert.equal(node, button); } }),
+        classList: { add() {}, remove() {} }, style,
+    };
+    const viewport = { ...target, height: 760, offsetTop: 0 };
+    const setup = new Function('form', 'window', 'document',
+        controller.slice(controller.indexOf('  function setupEditorExpansion'), controller.indexOf('  var collapseEditor'))
+        + '\nreturn setupEditorExpansion();');
+    const close = setup({ closest: () => panel }, { matchMedia: () => screen, visualViewport: viewport },
+        { ...target, createElement: () => button });
+    assert.equal(button.type, 'button');
+    events.get('click')();
+    assert.equal(button['aria-pressed'], 'true');
+    viewport.height = 390;
+    events.get('resize')();
+    assert.equal(style['--editor-height'], '390px');
+    events.get('keydown')({ key: 'Escape' });
+    assert.equal(button['aria-pressed'], 'false');
+    assert.deepEqual([...events.keys()], ['click']);
+    events.get('click')();
+    screen.matches = false;
+    events.get('change')();
+    close();
+    assert.equal(button['aria-pressed'], 'false');
+    assert.equal(style['--editor-height'], undefined);
+    assert.deepEqual([...events.keys()], ['click']);
+});
