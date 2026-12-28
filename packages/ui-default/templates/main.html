@@ -4,6 +4,17 @@
 {% import "components/problem.html" as problem with context %}
 {% import "components/user.html" as user with context %}
 {% block content %}
+{% if handler.user.hasPriv(PRIV.PRIV_USER_PROFILE) and handler.user.hasPerm(perm.PERM_VIEW_RECORD) and templateExists("partials/coach_identity.html") %}
+  {% set hasCoachSection = false %}
+  {% for column in contents %}
+    {% for section in column.sections %}
+      {% if section[0] == 'ai_home' %}{% set hasCoachSection = true %}{% endif %}
+    {% endfor %}
+  {% endfor %}
+  {% if not hasCoachSection %}
+    <div class="row"><div class="columns">{% include "partials/homepage/ai_home.html" %}</div></div>
+  {% endif %}
+{% endif %}
 <div class="row">
   {% for column in contents %}
     <div class="large-{{ column.width }} columns">

@@ -48,7 +48,7 @@ function onMessage(message: any) {
     console.log('Sending as system notification');
     // eslint-disable-next-line no-new
     new Notification(
-      payload.udoc._id === 1 ? payload.mdoc.content.split('\n')[0] : payload.udoc.uname || 'Hydro Notification',
+      payload.udoc._id === 1 ? payload.mdoc.content.split('\n')[0] : payload.udoc.uname || 'AICOJ Notification',
       payload.udoc._id === 1 ? {
         tag: `notification-${payload.mdoc._id}`,
         icon: payload.mdoc.avatar || '/android-chrome-192x192.png',

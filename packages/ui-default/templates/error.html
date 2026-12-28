@@ -1,22 +1,46 @@
 {% extends "layout/basic.html" %}
 {% block content %}
-{% from "partials/coach_identity.html" import coachName %}
 <div class="row"><div class="columns">
   <section class="section ax-error">
     <img width="96" height="96" alt="" src="{{ UiContext.cdn_prefix }}components/navigation/aicoj-mascot-128.png?v=2">
     <div>
-      <h1>哎呀，{{ coachName }}卡住了！</h1>
-      {% if error.name === 'NotFoundError' %}
+      {% set loginError = error.name === 'CaptchaError' or error.name === 'LoginError' or
+          (error.name === 'UserNotFoundError' and handler.request.path.endsWith('/login')) %}
+      {% if loginError %}
+        <h1>登录未成功</h1>
+        {% if error.name === 'CaptchaError' %}
+          <p>验证码有误或已过期。返回登录页，输入新图片中的四个字符。</p>
+        {% else %}
+          <p>请核对账号和密码。班级账号可以向授课老师确认。</p>
+        {% endif %}
+      {% elif error.name === 'PermissionError' or error.name === 'PrivilegeError' %}
+        <h1>当前账号没有访问权限</h1>
+        {% if handler.request.path.endsWith('/ai-coach/teacher') %}
+          <p>班级周报仅向获授权的老师开放。学生可以在成长档案查看自己的学习报告。</p>
+        {% else %}
+          <p>请确认账号和所在班级。需要开通权限时，请联系管理员。</p>
+        {% endif %}
+      {% elif error.name === 'NotFoundError' %}
+        <h1>找不到页面</h1>
         <p>这个页面不存在，可能是链接写错了。回首页或题库再找找吧。</p>
       {% elif error.name === 'NotLaunchedByPM2Error' %}
+        <h1>管理页面暂不可用</h1>
         <p>这个管理页面没有在 PM2 里启动，暂时打不开。</p>
       {% else %}
+        <h1>操作未完成</h1>
         <p>{{ _(error.message).formatFromArray(error.params) }}</p>
       {% endif %}
       <div class="ax-error__actions">
-        <a class="ax-btn ax-btn--primary" href="{{ url('homepage') }}">返回首页</a>
+        {% if loginError %}
+          <a class="ax-btn ax-btn--primary" href="{{ url('user_login', query={redirect: handler.args.redirect or url('homepage')}) }}">返回登录</a>
+        {% elif error.name === 'PermissionError' and handler.request.path.endsWith('/ai-coach/teacher') and handler.user.hasPerm(perm.PERM_VIEW_RECORD) %}
+          <a class="ax-btn ax-btn--primary" href="{{ url('ai_coach_growth') }}">看我的成长档案</a>
+        {% else %}
+          <a class="ax-btn ax-btn--primary" href="{{ url('homepage') }}">返回首页</a>
+        {% endif %}
         <a class="ax-btn" href="{{ url('problem_main') }}">浏览题库</a>
       </div>
+      {% if not loginError and error.name !== 'PermissionError' and error.name !== 'PrivilegeError' %}
       <details>
         <summary>技术信息（给老师看）</summary>
         <p>{{ _('Type') }}: {{ error.name }}</p>
@@ -33,6 +57,7 @@
           </ol>
         {% endif %}
       </details>
+      {% endif %}
     </div>
   </section>
 </div></div>

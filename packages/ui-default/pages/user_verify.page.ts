@@ -71,6 +71,7 @@ export default new AutoloadPage('user_verify', () => {
   $(document).on('click', '[name="login_submit"]', async (ev) => {
     ev.preventDefault();
     const form = ev.currentTarget.form;
+    if (!form.reportValidity()) return;
     const uname = $(form).find('[name="uname"]').val() as string;
     if (!uname) {
       form.elements.namedItem('uname')?.focus();

@@ -398,7 +398,7 @@ hour(s): 小時
 If enabled, source code will be emailed to you after the submission is accepted.: 如果啟用，在您通過題目後，原始碼會以 Email 的形式傳送給您。
 If left blank, the built-in template of the corresponding language will be used.: 若留空，則將使用對應語言的內建程式碼模板。
 Images: 圖片
-Import From Hydro: 從 Hydro 匯入
+Import problem package: 匯入題目包
 Import from: 匯入自
 Import Groups: 批量匯入小組
 Import Problem: 匯入題目

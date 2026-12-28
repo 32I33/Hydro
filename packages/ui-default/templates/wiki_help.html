@@ -32,7 +32,7 @@
     <h1 class="section__title" id="compiler" data-heading>{{ _("Compilers' Version and Parameters") }}</h1>
   </div>
   <div class="section__body typo">
-    <p>{{ name }} 使用 <a href="https://github.com/hydro-dev/Hydro/tree/master/packages/hydrojudge">开源评测内核</a> 进行评测，编译参数和当前所用编译器版本见状态页。</p>
+    <p>做题页默认使用 C++11。请用标准输入读取数据，并按题目要求输出结果。</p>
   </div>
 </div>
 <div class="section" data-heading-extract-to="#menu-item-wiki_help">
@@ -169,7 +169,7 @@
     <h1 class="section__title" id="upload" data-heading>{{ _('Dataset Format') }}</h1>
   </div>
   <div class="section__body typo">
-    <p>详见<a href="https://hydro.js.org/docs/Hydro/user/testdata">配置文档</a></p>
+    <p>每组测试数据包含一个输入文件和一个对应的输出文件，例如 <code>1.in</code> 与 <code>1.out</code>。将文件放在压缩包根目录，上传后在题目管理页检查测试点配对。</p>
   </div>
 </div>
 <div class="section" data-heading-extract-to="#menu-item-wiki_help">
@@ -177,8 +177,8 @@
     <h1 class="section__title" id="lostpass" data-heading>{{ _('Forgot Password and/or Username') }}</h1>
   </div>
   <div class="section__body typo">
-    <p>如果您无法登录，请仔细想想，是不是用户名记错了。比如，自己原本想要注册的用户名已经被注册，所以使用了一个带有前和/或后缀的用户名。</p>
-    <p>如果您确信您的账号被盗或者忘记了账号和/或密码，请及时<a href="{{ url('user_lostpass') }}">{{ _('Reset Password or Find Username') }}</a>。</p>
+    <p>班级账号由老师发放。忘记用户名或没有绑定邮箱时，请联系授课老师。</p>
+    <p>如果账号已绑定可用邮箱，可尝试<a href="{{ url('user_lostpass') }}">{{ _('Reset Password or Find Username') }}</a>。</p>
   </div>
 </div>
 <div class="section" data-heading-extract-to="#menu-item-wiki_help">

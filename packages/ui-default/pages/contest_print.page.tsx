@@ -97,7 +97,7 @@ const PrintKiosk = ({ isAdmin }: { isAdmin: boolean }) => {
         <span style={{ float: 'right' }}>{new Date(mongoId(task._id).timestamp * 1000).toLocaleString()}</span>
         <br />
         Filename: {task.title}
-        <span style={{ float: 'right' }}>By Hydro</span>
+        <span style={{ float: 'right' }}>AICOJ</span>
       </p>
     </div>);
 

@@ -30,7 +30,7 @@
 } %}
 {#- 插件页面把 page_name 写成了中文标题，按路径判断当前页才能点亮顶栏 -#}
 {% set axPath = handler.request.path or '' %}
-{% set axOnGrowth = axPath.indexOf('/ai-coach/growth') >= 0 %}
+{% set axOnGrowth = axPath.indexOf('/ai-coach/growth') >= 0 or axPath.indexOf('/ai-coach/reports') >= 0 or axPath.indexOf('/ai-coach/patterns') >= 0 %}
 {% set axOnPlan = axPath.indexOf('/ai-coach/plan') >= 0 %}
 
 <nav class="nav slideout-menu" id="menu">
@@ -50,7 +50,8 @@
         {% endif %}
       {%- endfor -%}
       <li class="nav__list-item">
-        <a href="{{ url('ai_coach_growth') }}" class="nav__item{% if axOnGrowth %} nav--active{% endif %}">成长档案</a>
+        {% set growthUrl = url('ai_coach_growth') %}
+        <a href="{{ growthUrl if handler.user.hasPriv(PRIV.PRIV_USER_PROFILE) else url('user_login', query={redirect: growthUrl}) }}" class="nav__item{% if axOnGrowth %} nav--active{% endif %}">成长档案</a>
       </li>
       {% if handler.user.hasPerm(perm.PERM_VIEW_COACH_REPORT) %}
       <li class="nav__list-item"><a href="{{ url('ai_coach_teacher_page') }}" class="nav__item{% if axPath.indexOf('/ai-coach/teacher') >= 0 %} nav--active{% endif %}">班级周报</a></li>

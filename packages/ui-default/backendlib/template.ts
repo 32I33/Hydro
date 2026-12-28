@@ -81,6 +81,16 @@ class Nunjucks extends nunjucks.Environment {
     this.addFilter('jsesc', (self) => jsesc(self, { isScriptContext: true }));
     this.addFilter('bitand', (self, val) => self & val);
     this.addFilter('toString', (self, s) => (typeof self === 'string' ? self : JSON.stringify(self, replacer(s))));
+    // Match the language tab and rendered statement even for zh_CN → zh or en-US → en.
+    const statementLanguage = (langs: string[], preference?: string) => {
+      const language = (preference || '').replace('-', '_');
+      const base = language.split('_')[0];
+      return langs.find((lang) => lang.replace('-', '_') === language)
+        || langs.find((lang) => lang === base)
+        || langs.find((lang) => lang.split(/[-_]/)[0] === base)
+        || langs[0];
+    };
+    this.addFilter('statementLanguage', statementLanguage);
     this.addFilter('content', (content, language, html) => {
       let s: any = '';
       try {
@@ -90,10 +100,7 @@ class Nunjucks extends nunjucks.Environment {
       }
       if (typeof s === 'object') {
         const langs = Object.keys(s);
-        const f = langs.filter((i) => i.startsWith(language));
-        if (s[language]) s = s[language];
-        else if (f.length) s = s[f[0]];
-        else s = s[langs[0]];
+        s = s[statementLanguage(langs, language)];
       }
       return ensureTag(html ? xss.process(s) : markdown.render(s));
     });

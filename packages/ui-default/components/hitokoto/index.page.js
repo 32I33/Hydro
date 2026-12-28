@@ -1,6 +1,6 @@
 import $ from 'jquery';
 import { NamedPage } from 'vj/misc/Page';
-import { i18n, request, tpl } from 'vj/utils';
+import { request, tpl } from 'vj/utils';
 
 export default new NamedPage('homepage', () => {
   function getHitokoto($containers) {
@@ -10,10 +10,8 @@ export default new NamedPage('homepage', () => {
           const dom = $(tpl`<p>${hitokoto.hitokoto}</p>`);
           dom.appendTo(container);
         })
-        .catch((e) => {
-          console.error(e);
-          const dom = $(tpl`<p>${i18n('Cannot get hitokoto.')}</p>`);
-          dom.appendTo(container);
+        .catch(() => {
+          $(container).closest('.section').remove();
         });
     });
   }

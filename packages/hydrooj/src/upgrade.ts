@@ -43,10 +43,10 @@ export const coreScripts: MigrationScript[] = [
             await user.create('Guest@hydro.local', 'Guest', randomstring(32), 0, '127.0.0.1', PRIV.PRIV_REGISTER_USER);
         }
         if (!await user.getById('system', 1)) {
-            await user.create('Hydro@hydro.local', 'Hydro', randomstring(32), 1, '127.0.0.1', PRIV.PRIV_USER_PROFILE);
+            await user.create('system@aicoj.local', 'AICOJ', randomstring(32), 1, '127.0.0.1', PRIV.PRIV_USER_PROFILE);
         }
         const ddoc = await domain.get('system');
-        if (!ddoc) await domain.add('system', 1, 'Hydro', 'Welcome to Hydro!');
+        if (!ddoc) await domain.add('system', 1, 'AICOJ', 'Welcome to AICOJ!');
         await welcome();
         return true;
     },

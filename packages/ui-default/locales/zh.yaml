@@ -420,7 +420,6 @@ First of Problem: 题目一血
 fontFamily: 字体
 Footer: 页脚
 Footnote: 脚注
-For better problem version management and validation, we suggest using Polyhedron to prepare problems.: 为了更好的题目版本管理和检查，我们推荐使用 Polyhedron 来准备算法竞赛题目。
 Forgot Password and/or Username: 忘记密码和/或用户名
 Forgot password or username?: 忘记密码或者用户名？
 Formula blocks: 公式区块
@@ -428,6 +427,10 @@ Freeze scoreboard with N minutes remaining: 在赛事剩余N分钟时封榜
 fs_upload: 上传文件
 Gender Visibility: 性别可见性
 Gender: 性别
+Boy ♂: 男
+Girl ♀: 女
+Other: 其他
+Change avatar: 更换头像
 Generate testdata is not supported for this problem type.: 此题目类型不支持生成测试数据。
 Generate Testdata: 生成测试数据
 Generate: 生成
@@ -447,10 +450,10 @@ Hide tags: 隐藏标签
 Highlight discussions: 高亮讨论
 Highlight: 高亮
 Hint: 提示
-Hint::icon::difficulty: Hydro 中题目的难度，根据递交数、通过率以及每个递交的递交时间和评测结果，综合计算得出，可能不准确。
+Hint::icon::difficulty: 难度根据提交次数和评测结果估算，仅供参考。
 Hint::icon::switch_account: 作为超级管理员，您可以直接切换到其他人的账户。
-Hint::icon::testdata: <a href="https://hydro.js.org/docs/Hydro/user/testdata" target="_blank">请参照文档说明</a>
-Hint::page::main: 欢迎来到 Hydro！ 您可在右上角注册或登录。此类提示仅会显示一次。
+Hint::icon::testdata: 输入和输出文件应一一对应，例如 1.in 和 1.out。
+Hint::page::main: 欢迎来到 AICOJ！请使用老师发放的班级账号登录。
 Hint::page::problem_detail: 这是题目详情页面。您可点击右侧“进入在线编程模式"开始编写您的代码。
 Hint::page::problem_files: 您可以将文件或压缩包拖拽至对应区域来上传文件。点击文件名在线编辑或按住 Ctrl 后点击文件名下载单个文件。
 Hint::page::problem_main: 这是题目列表页面。您可在页面右侧进行筛选或搜索。
@@ -649,7 +652,6 @@ Only A-Z, a-z, 0-9 and _ are accepted: 只接受 A-Z, a-z, 0-9 和 _
 Oops, there are no results.: 呀，没有结果。
 Oops!: Oops!
 Open in Problem Set: 在题库中打开
-Open Polyhedron: 打开 Polyhedron
 Open Scratchpad: 进入在线编程模式
 Open Since: 开始时间
 Open Source: 开源
@@ -703,7 +705,6 @@ Please select at least one role to perform this operation.: 请选择至少一�
 Please select at least one user to perform this operation.: 请选择至少一个用户来进行操作。
 Please set the balloon color for each problem first.: 请先为每道题设置气球颜色。
 Please wait until contest host unfreeze the scoreboard.: 请等待比赛主办方解除封榜。
-Polyhedron supports managing problem version history, testing solutions, checking time limits, composing contest statements, cooperation and much more.: Polyhedron 支持题目版本管理，代码测试，时限检验，制作比赛题面，多人协作等等功能。
 Preference Settings: 偏好设置
 preferredPrefix_hint: 此选项用于重排题号。例如，若题目包中所给的题号分别是 P1001, P1002, P1003，而此选项填写了 T，则导入后三道题的题号分别为 T1001, T1002 和 T1003。
 Preparing Upload...: 准备上传...
@@ -753,7 +754,6 @@ problem.stats.sort.date: 提交时间
 problem.stats.sort.length: 代码长度
 problem.stats.sort.memory: 内存占用
 problem.stats.sort.time: 运行时间
-Problems created in polyhedron can be directly imported into any Hydro based online judge system.: Polyhedron 中的题目可以直接导入任何基于 AICOJ 的在线测评系统。
 Problems Sets: 题库
 Problems: 题目
 Processing...: 处理中...
@@ -1093,7 +1093,7 @@ Visible to registered users: 对注册用户可见
 Visit: 查看
 Vote problem solutions: 为题解投票
 Vote: 投票
-warn::admin:unsupportedbrowser: "身为超级管理员，您仍在使用过于老旧的浏览器。\n这些浏览器可能不支持 Hydro 管理面板的部分功能，\n我们强烈建议您升级到最新的 Chrome 浏览器。"
+warn::admin:unsupportedbrowser: "身为超级管理员，您仍在使用过于老旧的浏览器。\n这些浏览器可能不支持 AICOJ 管理面板的部分功能，\n我们强烈建议您升级到最新的 Chrome 浏览器。"
 We will check code similarity after this contest.: 我们会在赛后检查代码相似度。
 WeChat Visibility: 微信可见性
 WeChat: 微信

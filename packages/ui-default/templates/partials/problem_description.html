@@ -26,7 +26,7 @@
     {% endif %}
   {% endif %}
   {% if not renderredContent %}
-    {% set preferredLang = handler.request.query.lang or handler.user.viewLang or handler.session.viewLang %}
+    {% set preferredLang = handler.request.query.lang or handler.user.viewLang or handler.session.viewLang or model.system.get('server.language') %}
     {% set renderredContent = pdoc.content|content(preferredLang, pdoc.html) %}
   {% endif %}
   {{ renderredContent|safe }}

@@ -50,3 +50,10 @@ test('passing, pending and single case results need no disclosure', () => {
         assert.match(html, /<table/);
     }
 });
+
+test('a single mismatch still explains the actual and expected output without a collapsed table', () => {
+    const html = caseRows([{ status: 2, message: 'On line 1: Read -1, expect 3.' }]);
+    assert.match(html, /实际 <code>-1<[/]code>/);
+    assert.match(html, /预期 <code>3<[/]code>/);
+    assert.doesNotMatch(html, /<details/);
+});

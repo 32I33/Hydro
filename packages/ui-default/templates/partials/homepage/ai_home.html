@@ -1,34 +1,34 @@
-{# AICOJ · 登录首页「AI 优先」区块（实验）
+{# AICOJ · 登录首页练习入口
    放在 Hydro 默认 widget 首页最上面：先把「今天做什么」说清楚，再往下才是功课/比赛/公告。
    数据走已有的 /ai-coach/api/profile（本人 scope），拿不到就退回空态，不阻塞首屏渲染。 #}
 <div class="axh-home" data-axh-home>
   <section class="axh-hero">
     <div>
       <div class="axh-hero__label">Today · 你的 AI 学伴</div>
-      <h2 class="axh-hero__title" data-axh-title>今天先做这件事</h2>
+      <h2 class="axh-hero__title" data-axh-title>今天的练习</h2>
       <p class="axh-hero__desc" data-axh-desc>正在读取你最近的表现…</p>
       <div class="axh-hero__stats">
         <div class="axh-hero__stat"><b data-axh-problems>–</b><span>刷过的题</span></div>
-        <div class="axh-hero__stat"><b data-axh-patterns>–</b><span>还没解决的错法</span></div>
-        <div class="axh-hero__stat"><b data-axh-mastery>–</b><span>有证据的知识点</span></div>
+        <div class="axh-hero__stat"><b data-axh-patterns>–</b><span>待巩固的错因</span></div>
+        <div class="axh-hero__stat"><b data-axh-mastery>–</b><span>已练习知识点</span></div>
       </div>
       <div class="axh-hero__actions">
-        <a class="axh-btn" href="{{ url('ai_coach_growth') }}">看成长档案</a>
         <a class="axh-btn" href="{{ url('problem_main') }}">去题库挑一题</a>
+        <a class="axh-btn" href="{{ url('ai_coach_growth') }}">看成长档案</a>
       </div>
     </div>
     <aside class="axh-hero__side">
-      <b>它不会替你写</b>
-      <span>只给方向、步骤和骨架；每一步都带证据——第几行、哪个测试点。</span>
-      <b>判题以 Hydro 为准</b>
-      <span>AI 的解释是线索，不是结论；觉得说错了，可以在记录页点「有误？」。</span>
+      <b>卡住时怎么做</b>
+      <span>先要一条提示。提交出错后，点「AI 诊断」查看可疑的代码行。</span>
+      <b>先看评测结果</b>
+      <span>对照实际输出和预期输出，再看 AI 的解释。修改后记得重新提交。</span>
     </aside>
   </section>
 
-  <div class="axh-grid">
+  <div class="axh-grid" hidden>
     <section class="axh-panel">
       <div class="axh-panel__head">
-        <h3>最近在错的</h3>
+        <h3>最近的错因</h3>
         <a href="{{ url('ai_coach_growth') }}">全部 →</a>
       </div>
       <ul class="axh-list" data-axh-pattern-list>
@@ -37,7 +37,7 @@
     </section>
     <section class="axh-panel">
       <div class="axh-panel__head">
-        <h3>掌握度（只看有证据的）</h3>
+        <h3>知识点掌握情况</h3>
         <a href="{{ url('ai_coach_growth') }}">成长档案 →</a>
       </div>
       <ul class="axh-list" data-axh-mastery-list>
@@ -83,20 +83,21 @@
       nPat.textContent = (p.activePatterns || []).length;
       nMas.textContent = (p.mastery || []).length;
 
+      root.querySelector('.axh-grid').hidden = !pats.length && !mas.length;
       if (pats.length) {
         var top = pats[0];
-        titleEl.textContent = '今天先把「' + shortTag(top.patternKey) + '」弄明白';
+        titleEl.textContent = '今天先把「' + (top.displayName || shortTag(top.patternKey)) + '」弄明白';
         descEl.textContent = '这一类错法已经在 ' + (top.problemCount || 1) + ' 道题里出现 '
           + (top.submissionCount || 1) + ' 次。建议先做 2 道同类题，再回到原来那道。';
         patList.innerHTML = pats.map(function (x) {
-          return '<li><b>' + esc(shortTag(x.patternKey)) + '</b>'
+          return '<li><b>' + esc(x.displayName || shortTag(x.patternKey)) + '</b>'
             + '<span>' + (x.problemCount || 0) + ' 道题 · ' + (x.submissionCount || 0) + ' 次</span>'
             + '<i>' + esc((x.lastSeenAt || '').slice(0, 10)) + '</i></li>';
         }).join('');
       } else {
-        titleEl.textContent = '还没有足够的证据';
-        descEl.textContent = '再做几道题，AICOJ 才能从你的提交里看出「反复错在哪一类」，现在给结论都是猜的。';
-        empty(patList, '暂时没有反复出现的错法，挺好。');
+        titleEl.textContent = totals.distinctProblems ? '今天再练一道题' : '从第一道题开始';
+        descEl.textContent = '在题库选择入门题，读完样例后试着用 C++11 写出答案，先自测再提交。';
+        empty(patList, '提交后如果遇到反复出现的错误，可以在这里复习。');
       }
 
       if (mas.length) {
@@ -115,7 +116,7 @@
       }
     })
     .catch(function () {
-      titleEl.textContent = '今天先做这件事';
+      titleEl.textContent = '今天的练习';
       descEl.textContent = 'AI 助教暂时没有连上（或还没配置）。可以先去题库挑一道题，做完再看诊断。';
       empty(patList, '暂时读不到诊断记录。');
       empty(masList, '暂时读不到成长档案。');

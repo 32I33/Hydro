@@ -354,7 +354,7 @@ html body .ax-editor__bar-label {
 }
 
 html body .ax-editor__lang {
-  min-width: 160px;
+  min-width: 0;
 }
 
 html body .ax-editor__lang select,

@@ -8,20 +8,20 @@
       <div class="row"><div class="columns">
         <label class="inverse material textbox">
           {{ _('Username') }}
-          <input name="uname" type="text" autofocus autocomplete="username">
+          <input name="uname" type="text" required autofocus autocomplete="username">
         </label>
       </div></div>
       <div class="row"><div class="columns">
         <label class="inverse material textbox">
           {{ _('Password') }}
-          <input name="password" type="password" autocomplete="current-password">
+          <input name="password" type="password" required autocomplete="current-password">
         </label>
       </div></div>
       <div class="row"><div class="columns">
         <div class="ax-captcha">
           <label class="inverse material textbox">
             验证码
-            <input name="captcha" type="text" autocomplete="off" maxlength="4" inputmode="text" required>
+            <input name="captcha" type="text" autocomplete="off" minlength="4" maxlength="4" inputmode="text" autocapitalize="characters" spellcheck="false" required>
           </label>
           <img id="ax-login-captcha" src="{{ url('user_captcha') }}" alt="验证码" width="132" height="44">
         </div>
@@ -37,7 +37,11 @@
         var img = document.getElementById('ax-login-captcha');
         var link = document.getElementById('ax-login-captcha-refresh');
         if (!img) return;
-        function refresh() { img.src = '{{ url('user_captcha') }}?t=' + Date.now(); }
+        function refresh() {
+          var field = document.querySelector('input[name="captcha"]');
+          if (field) { field.value = ''; field.focus(); }
+          img.src = '{{ url('user_captcha') }}?t=' + Date.now();
+        }
         img.addEventListener('click', refresh);
         if (link) link.addEventListener('click', refresh);
         // 复审 N-5：从 bfcache 返回（浏览器后退）时，页面里那张图是旧的、码已作废，

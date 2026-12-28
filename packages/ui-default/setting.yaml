@@ -4,10 +4,10 @@ about:
   desc: About
   value: |
     # about 关于 {{ name }}
-    [{{ name }}](https://hydro.js.org) 致力于为用户提供安全、完善、开放的在线评测及题目交流等服务。
+    {{ name }} 提供 C++11 编程练习、在线评测、错题诊断和学习报告。
 
     # contact 联系我们
-    [联系我们](https://hydro.js.org/#%E8%81%94%E7%B3%BB%E6%88%91%E4%BB%AC)
+    账号、班级或题目问题请联系授课老师。反馈评测问题时，请附上题号和评测记录链接，不要发送密码。
 
     # privacy 隐私政策
     #### 1. 收集的信息

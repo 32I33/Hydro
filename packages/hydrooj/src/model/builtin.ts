@@ -101,8 +101,8 @@ export const DEFAULT_NODES = {
         { pic: 'share', name: '分享' },
         { pic: 'solution', name: '题解' },
     ],
-    Hydro: [
-        { pic: 'hydro', name: 'Hydro' },
+    AICOJ: [
+        { name: 'AICOJ' },
         { name: '团队' },
         { name: '月赛' },
         { pic: 'advice', name: '建议' },
