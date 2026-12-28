@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { answerConstraint } from '../packages/hydrooj/src/lib/problem-filter.ts';
+
+test('answer filter uses the complete submission history, excluding stars without a record', async () => {
+    for (const [state, expected, key] of [
+        ['pass', 1, '$in'], ['try', { $ne: 1 }, '$in'], ['none', undefined, '$nin'],
+    ]) {
+        const ids = Array.from({ length: 76 }, (_, i) => i + 1);
+        const constraint = await answerConstraint(state, 1, async (query) => {
+            assert.deepEqual(query.rid, { $exists: true });
+            assert.deepEqual(query.status, expected);
+            return ids.map((docId) => ({ docId }));
+        });
+        assert.deepEqual(constraint, { docId: { [key]: ids } });
+    }
+});
+
+test('new learner has no accepted matches and can see all unattempted problems', async () => {
+    assert.deepEqual(await answerConstraint('pass', 1, async () => []), { docId: { $in: [] } });
+    assert.deepEqual(await answerConstraint('none', 1, async () => []), { docId: { $nin: [] } });
+});
+
+const controller = readFileSync(new URL('../packages/ui-default/templates/partials/problem_submit_console.html', import.meta.url), 'utf8');
+const caseRows = new Function('formatMsg', [
+    controller.slice(controller.indexOf('  var STATUS_TEXT'), controller.indexOf('  function setStatus')),
+    controller.slice(controller.indexOf('  function verdictKind'), controller.indexOf('  var ridLink')),
+    'return caseRows;',
+].join('\n'))((text) => text || '');
+
+test('focus first failure, skip ignored cases and escape all judge output', () => {
+    const html = caseRows([{ status: 30 }, { status: 1 },
+        { id: 8, status: 2, message: 'On line 3: Read <img>, expect 27.' },
+        { status: 3, message: '<script>' }]);
+    assert.match(html, /首个失败点 #8/);
+    assert.match(html, /输出第 3 行/);
+    assert.match(html, /实际 <code>&lt;img&gt;<\/code>/);
+    assert.match(html, /预期 <code>27<\/code>/);
+    assert.match(html, /查看全部 4 个测试点/);
+    assert.doesNotMatch(html, /<(?:img|script)>/);
+    assert.equal(html.match(/ax-judge__cid/g).length, 4);
+});
+
+test('passing, pending and single case results need no disclosure', () => {
+    assert.equal(caseRows([]), '');
+    for (const values of [[1, 1], [1, 20], [2]]) {
+        const html = caseRows(values.map((status) => ({ status })));
+        assert.doesNotMatch(html, /<details/);
+        assert.match(html, /<table/);
+    }
+});

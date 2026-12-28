@@ -134,7 +134,7 @@ html body .ax-nav .nav__item:hover {
 html body .ax-nav .nav__item.nav--active {
   background: var(--ax-primary-bright);
   border-color: var(--ax-line);
-  color: #fff;
+  color: var(--ax-on-bright);
   box-shadow: var(--ax-shadow-2);
 }
 
@@ -228,7 +228,7 @@ html body .ax-nav .nav__item--round {
   border: 2px solid var(--ax-line);
   border-radius: var(--ax-radius);
   background: var(--ax-primary-bright);
-  color: #fff;
+  color: var(--ax-on-bright);
   box-shadow: var(--ax-shadow-2);
   margin: 0;
   line-height: 1.25;

@@ -3,6 +3,21 @@
 {% set name = handler.domain.ui.name|default(model.system.get('server.name')) %}
 <div class="section" data-heading-extract-to="#menu-item-wiki_help">
   <div class="section__header">
+    <h1 class="section__title" id="first-problem" data-heading>完成第一道题</h1>
+  </div>
+  <div class="section__body typo">
+    <ol>
+      <li>打开<a href="{{ url('problem_main') }}">题库</a>，选「入门」，点击题目阅读输入、输出和样例。</li>
+      <li>登录后进入做题页，用 C++11 写代码。先用样例自测，再提交判题。</li>
+      <li>遇到答案错误，先比对第一个失败测试点的实际输出与预期输出。</li>
+      {% if templateExists("partials/coach_identity.html") %}
+      <li>没有思路时试试「提示」。判题未通过时，可以在结果卡里请求 AI 诊断。</li>
+      {% endif %}
+    </ol>
+  </div>
+</div>
+<div class="section" data-heading-extract-to="#menu-item-wiki_help">
+  <div class="section__header">
     <h1 class="section__title" id="domain" data-heading>{{ _('Domain') }}</h1>
   </div>
   <div class="section__body typo">

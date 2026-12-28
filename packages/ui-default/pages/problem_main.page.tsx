@@ -455,7 +455,10 @@ const page = new NamedPage(['problem_main'], () => {
     ev.preventDefault();
     pjax.request(ev.currentTarget.getAttribute('href')).then(() => window.scrollTo(0, 0));
   });
-  $(document).on('vjContentNew', (e) => processElement(e.target));
+  $(document).on('vjContentNew', (e) => {
+    processElement(e.target);
+    document.dispatchEvent(new Event('ax:catalog-updated'));
+  });
   processElement(document);
 
   const selection = document.getElementById('problem_selection');

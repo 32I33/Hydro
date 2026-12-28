@@ -33,7 +33,7 @@ html body .ax-btn:hover {
 }
 html body .ax-btn--primary {
   background: var(--ax-primary-bright);
-  color: #fff;
+  color: var(--ax-on-bright);
   box-shadow: var(--ax-shadow-2);
 }
 html body .ax-btn--primary:hover {
@@ -408,6 +408,7 @@ html body .ax-rate__bar {
   overflow: hidden;
 }
 html body .ax-rate__fill {
+  display: block;
   height: 100%;
   background: var(--ax-primary-bright);
 }
@@ -505,7 +506,7 @@ html body .pager a.pager__item:hover {
 }
 html body .pager .pager__item.current {
   background: var(--ax-primary-bright);
-  color: #fff;
+  color: var(--ax-on-bright);
 }
 html body .pager .pager__item.ellipsis {
   border-color: transparent;
@@ -561,7 +562,7 @@ html body .button.primary:not(.codicon),
 html body .typo .button.primary:not(.codicon) {
   background: var(--ax-primary-bright);
   border-color: var(--ax-line);
-  color: #fff;
+  color: var(--ax-on-bright);
   box-shadow: var(--ax-shadow-2);
 }
 
@@ -844,7 +845,7 @@ html body .ax-sel__opt:focus-visible {
 html body .ax-sel__opt.is-on {
   background: var(--ax-primary-bright);
   border-color: var(--ax-line);
-  color: #fff;
+  color: var(--ax-on-bright);
   font-weight: 800;
 }
 
@@ -905,7 +906,7 @@ html body .reactions .reaction.active {
 html body .search-tag__item.selected,
 html body .category-filter__header .list .list__item.selected {
   background: var(--ax-primary-bright);
-  color: #fff;
+  color: var(--ax-on-bright);
 }
 html body .calendar__header button:hover {
   color: var(--ax-primary);
@@ -1118,4 +1119,67 @@ html body textarea.textbox:focus-visible {
   border-color: var(--ax-primary-bright) !important;
   box-shadow: 0 0 0 3px var(--ax-primary-soft) !important;
   outline: none !important;
+}
+
+/* Catalog controls have one primary action and a lighter group of secondary filters. */
+html body .ax-catalog-filters {
+  border: var(--ax-divider);
+  box-shadow: none;
+  padding: var(--ax-space-sm) var(--ax-space-lg);
+}
+.ax-catalog-filters summary {
+  display: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+.ax-catalog-filters summary span {
+  color: var(--ax-text-2);
+  margin-left: var(--ax-space-sm);
+  font-weight: 400;
+  font-size: 13px;
+}
+html body .ax-catalog-filters .ax-pill:not(.is-active, .ax-pill--reset) {
+  border: var(--ax-divider);
+  background: var(--ax-bg);
+}
+html body .ax-catalog-filters .ax-pill:hover { border-color: var(--ax-ink); }
+.ax-catalog-empty { padding: var(--ax-space-2xl); text-align: center; }
+.ax-catalog-empty a { display: block; margin-top: var(--ax-space-sm); }
+html body .ax-plist .ax-table .problem__tag-link {
+  border: none !important;
+  background: var(--ax-surface-3) !important;
+  font-size: 12px !important;
+  font-family: inherit;
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  html body .ax-catalog-filters summary { display: list-item; padding: 6px 0; }
+  html body .ax-catalog-filters .ax-filter-row { flex-direction: column; gap: var(--ax-space-xs); }
+  html body .ax-catalog-filters .ax-filter-row__label { flex-basis: auto; font-size: 13px; }
+  html body .ax-catalog-filters .ax-pill { min-height: 36px; }
+}
+@media (min-width: 601px) and (max-width: 980px) {
+  html body .ax-plist .ax-table .col--rate,
+  html body .ax-plist .ax-table .col--ac-tried { display: none; }
+  html body .ax-plist .ax-table .col--name { min-width: 0; width: 100%; }
+  html body .ax-plist .ax-table .problem__tags { float: none; }
+}
+@media (max-width: 600px) {
+  html body .ax-plist .ax-table { table-layout: auto; }
+  html body .ax-plist .ax-table .problem__tags { float: none; }
+  html body .ax-plist .ax-table .col--name {
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  html body .ax-plist .ax-table .col--name > a {
+    display: block;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  html body .ax-plist .ax-table .col--pid-ax { width: auto; font-size: 11px; }
+  html body .ax-plist .ax-table .col--ops a { min-width: 52px; min-height: 38px; }
+  html body .ax-plist .ax-table tbody td { padding: 12px 6px; }
+  html body .ax-plist .ax-table .problem__tag-link { white-space: normal; }
 }

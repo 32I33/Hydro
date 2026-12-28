@@ -145,6 +145,25 @@
 
   function caseRows(testCases) {
     if (!testCases || !testCases.length) return '';
+    var first = testCases.findIndex(function (c) {
+      return c.status !== 30 && verdictKind(c.status) === 'is-fail';
+    });
+    if (first < 0 || testCases.length === 1) return caseTable(testCases);
+    var c = testCases[first];
+    var message = formatMsg(c.message);
+    var difference = /^On line (\d+): Read ([^,]+), expect (.+)$/i.exec(message);
+    var detail = difference
+      ? '<div class="ax-mismatch"><span>输出第 ' + esc(difference[1]) + ' 行</span>'
+        + '<span>实际 <code>' + esc(difference[2]) + '</code></span>'
+        + '<span>预期 <code>' + esc(difference[3].replace(/\.$/, '')) + '</code></span></div>'
+      : (message ? '<p>' + esc(message) + '</p>' : '');
+    return '<div class="ax-first-failure"><b>首个失败点 #' + esc(c.id != null ? c.id : first + 1)
+      + ' · ' + esc(STATUS_TEXT[c.status] || '未通过') + '</b>' + detail + '</div>'
+      + '<details class="ax-case-list"><summary>查看全部 ' + testCases.length + ' 个测试点</summary>'
+      + caseTable(testCases) + '</details>';
+  }
+
+  function caseTable(testCases) {
     var out = '<table class="ax-judge__cases"><thead><tr>'
       + '<th>#</th><th>结果</th><th>时间</th><th>内存</th><th>说明</th>'
       + '</tr></thead><tbody>';

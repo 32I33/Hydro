@@ -4,15 +4,24 @@
 {% import "components/nothing.html" as nothing with context %}
 <div data-fragment-id="problem_list" class="ax-plist">
 {% if not pdocs.length %}
-  {{ nothing.render('Sorry, there are no problems in the problem set.') }}
+  {% if qs or answer %}
+    <div class="ax-catalog-empty" role="status">
+      <strong>没有符合条件的题目</strong>
+      <a href="{{ url('problem_main') }}">清除筛选，查看全部题目</a>
+    </div>
+  {% else %}
+    {{ nothing.render('Sorry, there are no problems in the problem set.') }}
+  {% endif %}
 {% else %}
   <div class="ax-plist__bar">
-    <span>{% include "partials/problem_stat.html" %}</span>
+    {% include "partials/problem_stat.html" %}
+    {% if handler.user.hasPriv(PRIV.PRIV_USER_PROFILE) %}
     <span class="ax-plist__legend">
       <span><i style="background:var(--ax-mint)"></i>已通过</span>
       <span><i style="background:var(--ax-primary-soft)"></i>尝试中</span>
       <span><i style="background:transparent;border-style:dashed;border-color:var(--ax-surface-4)"></i>未探索</span>
     </span>
+    {% endif %}
   </div>
   <div class="ax-plist__scroll">
   <table class="data-table ax-table hide-problem-tag">
@@ -96,6 +105,6 @@
     </tbody>
   </table>
   </div>
-  {{ paginator.render(page, ppcount, add_qs=utils.buildQueryString(q=qs, sort='' if sort == 'default' else sort)) }}
+  {{ paginator.render(page, ppcount, add_qs=utils.buildQueryString(q=qs, answer=answer, sort='' if sort == 'default' else sort)) }}
 {% endif %}
 </div>

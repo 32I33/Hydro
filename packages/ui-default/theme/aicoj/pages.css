@@ -218,7 +218,7 @@ html body button.menu__link.active,
 html body a.menu__link.active:hover,
 html body button.menu__link.active:hover {
   background: var(--ax-primary-bright);
-  color: #fff;
+  color: var(--ax-on-bright);
   border-left-color: var(--ax-primary-wash);
 }
 html body a.menu__link.active .icon,
@@ -598,7 +598,7 @@ html body .data-table:not(.ax-table) .record-status--icon {
 .layout--immersive body .button.inverse.primary,
 .layout--immersive body .button.primary.inverse {
   background: var(--ax-primary-bright);
-  color: #fff;
+  color: var(--ax-on-bright);
 }
 .layout--immersive body .button.inverse.primary:hover,
 .layout--immersive body .button.primary.inverse:hover {
@@ -622,7 +622,7 @@ html body button.menu__link.highlight {
   border: 2px solid var(--ax-line);
   border-radius: var(--ax-radius-sm);
   background: var(--ax-primary-bright);
-  color: #fff;
+  color: var(--ax-on-bright);
   font-family: var(--ax-font-head);
   font-weight: 800;
   line-height: 1.4;
@@ -668,7 +668,7 @@ html body .dczcomments__operations a:hover {
 html body .discussion-node-tag:hover {
   background: var(--ax-primary-bright);
   border-color: var(--ax-line);
-  color: #fff;
+  color: var(--ax-on-bright);
 }
 html body .reactions .reaction.active,
 html body .reactions .reaction:hover {
@@ -1714,7 +1714,7 @@ html body .messagepad__input button {
 }
 html body .messagepad__input button:enabled {
   background: var(--ax-primary-bright);
-  color: #fff;
+  color: var(--ax-on-bright);
   cursor: pointer;
 }
 html body .messagepad__input button:enabled:hover {
@@ -1793,3 +1793,40 @@ html body .ax-pt__result .ax-console__empty {
   font-size: 11.5px;
   line-height: 1.7;
 }
+
+.layout--immersive body .ax-login-help {
+  margin: var(--ax-space-lg) 0 0;
+  padding-top: var(--ax-space-md);
+  border-top: var(--ax-divider);
+  text-align: center;
+  font-size: 14px;
+  color: var(--ax-text-2);
+}
+.layout--immersive body .ax-login-help a {
+  display: inline-block;
+  padding: var(--ax-space-xs) var(--ax-space-sm);
+  color: var(--ax-primary);
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  /* 主入口页已有搜索或导航，浮动按钮会盖住正文及操作。 */
+  :is(.page--landing, .page--homepage, .page--problem_main, .page--problem_detail, .page--problem_submit,
+      .page--ai_coach_growth, .page--ai_coach_teacher, .page--ai_coach_teacher_page, .page--ai_coach_report, .page--ai_coach_reports_page) .omnibar-toggle {
+    display: none;
+  }
+}
+
+html body .ax-first-failure {
+  border-left: 4px solid var(--ax-red);
+  padding: var(--ax-space-md) var(--ax-space-lg);
+  background: #fff6f4;
+  border-radius: var(--ax-radius-sm);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.ax-first-failure p { margin: 4px 0 0; white-space: pre-wrap; }
+.ax-mismatch { display: flex; flex-wrap: wrap; gap: var(--ax-space-md); margin-top: var(--ax-space-sm); }
+.ax-mismatch code { font-weight: 700; color: var(--ax-red); }
+.ax-mismatch span:last-child code { color: var(--ax-green); }
+.ax-case-list summary { padding: 10px 0; cursor: pointer; font-weight: 600; }
+.ax-case-list { overflow-x: auto; }

@@ -123,13 +123,10 @@ html body .ax-pd__submit {
 html body .ax-pd__tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 14px;
-  padding: 7px;
-  border: 2px solid var(--ax-line);
-  border-radius: var(--ax-radius-lg);
-  background: var(--ax-surface-2);
-  box-shadow: var(--ax-shadow-2);
+  gap: var(--ax-space-sm);
+  margin: 0 0 var(--ax-space-md);
+  padding: 0 0 var(--ax-space-sm);
+  border-bottom: var(--ax-divider);
 }
 html body .ax-pd__tab {
   display: inline-flex;
@@ -166,10 +163,9 @@ html body .ax-pd__tab:hover {
   transform: translateY(-1px);
 }
 html body .ax-pd__tab.is-active {
-  border-color: var(--ax-line);
-  background: var(--ax-surface);
-  color: var(--ax-ink);
-  box-shadow: var(--ax-shadow-2);
+  border-color: var(--ax-ink);
+  background: var(--ax-ink);
+  color: var(--ax-surface);
 }
 
 /* 标签行 */
@@ -187,12 +183,12 @@ html body .ax-tag {
   align-items: center;
   gap: 5px;
   padding: 3px 10px;
-  border: 2px solid var(--ax-line);
+  border: var(--ax-divider);
   border-radius: var(--ax-radius-sm);
   background: var(--ax-surface-2);
   color: var(--ax-ink);
   font-family: var(--ax-font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.6;
   text-decoration: none;
@@ -523,24 +519,21 @@ html body .ax-pd .sample .toolbar a:hover {
   text-decoration: none;
 }
 
-/* 详情页 tab：纸片胶囊，选中黑底白字 */
-html body .ax-pd__tabs {
-  background: var(--ax-surface);
-  border-color: var(--ax-ink);
+html body .ax-pd__tab.is-active b { border-color: currentColor; opacity: 1; }
+html body .ax-pd .problem-content .typo {
+  font-size: var(--ax-reading-size);
+  line-height: var(--ax-reading-leading);
+  overflow-wrap: anywhere;
 }
-html body .ax-pd__tab {
-  border-color: var(--ax-line);
-  background: var(--ax-surface);
-  color: var(--ax-ink);
-}
-html body .ax-pd__tab.is-active {
-  border-color: var(--ax-ink);
-  background: var(--ax-ink);
-  color: var(--ax-surface);
-}
-html body .ax-pd__tab.is-active b {
-  border-color: currentColor;
-  opacity: 1;
+html body .ax-pd .problem-content img { max-width: 100%; height: auto; }
+@media (max-width: 760px) {
+  html body .ax-pd { padding: var(--ax-space-md); }
+  html body .ax-pd__body { margin: 0; }
+  html body .ax-pd__body > .row > .columns { padding-inline: 0; }
+  html body .ax-pd__body > .row > .columns > .section { margin-inline: 0; }
+  html body .ax-pd__title { font-size: 19px; overflow-wrap: anywhere; }
+  html body .ax-pd__tabs { gap: var(--ax-space-xs); }
+  html body .ax-pd__tab { min-height: 40px; padding: 6px 10px; }
 }
 
 /* ================= 页签面板（讨论区/题解/我的提交/统计分布 原地切换） ================= */

@@ -22,6 +22,7 @@ import {
 import {
     ProblemDoc, ProblemSearchOptions, ProblemStatusDoc, RecordDoc, User,
 } from '../interface';
+import { answerConstraint, answerStates, type AnswerState } from '../lib/problem-filter';
 import { PERM, PRIV, STATUS } from '../model/builtin';
 import * as contest from '../model/contest';
 import * as discussion from '../model/discussion';
@@ -53,28 +54,64 @@ function buildQuery(udoc: User) {
     return q;
 }
 
-const defaultSearch = async (domainId: string, q: string, options?: ProblemSearchOptions) => {
-    const escaped = escapeRegExp(q.toLowerCase());
+const defaultSearch = async (domainId: string, q: string, viewer: User, options: ProblemSearchOptions) => {
+    const filter = buildQuery(viewer);
+    applyText(filter, q);
     const projection: (keyof ProblemDoc)[] = ['domainId', 'docId', 'pid'];
-    const $regex = new RegExp(q.length >= 2 ? escaped : `\\A${escaped}`, 'gim');
-    const filter = { $or: [{ pid: { $regex } }, { title: { $regex } }, { tag: q }] };
-    const pdocs = await problem.getMulti(domainId, filter, projection)
-        .skip(options.skip || 0).limit(options.limit || system.get('pagination.problem')).toArray();
-    if (!options.skip) {
-        let pdoc = await problem.get(domainId, Number.isSafeInteger(+q) ? +q : q, projection);
-        if (pdoc) pdocs.unshift(pdoc);
-        else if (/^P\d+$/.test(q)) {
-            pdoc = await problem.get(domainId, +q.substring(1), projection);
-            if (pdoc) pdocs.unshift(pdoc);
-        }
-        if (pdocs.length > (options.limit || system.get('pagination.problem'))) pdocs.pop();
-    }
+    // Keep an exact ID match first without displacing a row at the page boundary.
+    const numeric = /^P?(\d+)$/i.exec(q)?.[1];
+    const exact = await problem.getMulti(domainId, {
+        ...filter, $and: [...(filter.$and || []), { $or: [{ pid: q }, ...(numeric ? [{ docId: +numeric }] : [])] }],
+    }, projection).limit(1).next();
+    const skip = options.skip || 0;
+    const limit = options.limit || system.get('pagination.problem');
+    const pinned = exact && !skip ? [exact] : [];
+    const rest = exact ? { ...filter, docId: { $ne: exact.docId } } : filter;
+    const pdocs = pinned.length >= limit ? [] : await problem.getMulti(domainId, rest, projection)
+        .skip(Math.max(0, skip - Number(!!exact))).limit(limit - pinned.length).toArray();
     return {
-        hits: Array.from(new Set(pdocs.map((i) => `${i.domainId}/${i.docId}`))),
-        total: Math.max(pdocs.length, await problem.count(domainId, filter)),
+        hits: pinned.concat(pdocs).map((i) => `${i.domainId}/${i.docId}`),
+        total: await problem.count(domainId, filter),
         countRelation: 'eq',
     };
 };
+
+function applyFacets(query: Filter<ProblemDoc>, q: string, namespaces?: Record<string, string>) {
+    const parsed = parser.parse(q, {
+        keywords: ['category', 'difficulty', 'namespace'],
+        offsets: false,
+        alwaysArray: true,
+        tokenize: true,
+    });
+    const category = parsed.category || [];
+    const text = (parsed.text || []).join(' ');
+    if (parsed.difficulty?.every((i) => Number.isSafeInteger(+i))) {
+        query.difficulty = { $in: parsed.difficulty.flatMap((i) => +i === 0 ? [0, undefined] : [+i]) };
+    }
+    if (category.length) query.$and = category.map((tag) => ({ tag }));
+    if (parsed.namespace?.length) {
+        const mappedPrefix = namespaces?.[parsed.namespace[0]];
+        query.$and ||= [];
+        if (mappedPrefix) query.$and.push({ sort: new RegExp(`^${mappedPrefix}-`) });
+        else query.$and.push({ tag: parsed.namespace[0] });
+    }
+    return { category, text };
+}
+
+async function applyAnswerState(query: Filter<ProblemDoc>, domainId: string, uid: number, state: AnswerState) {
+    const constraint = await answerConstraint(state, STATUS.STATUS_ACCEPTED, (filter) => problem
+        .getMultiStatus(domainId, { uid, ...filter }).project<{ docId: number }>({ docId: 1, _id: 0 }).toArray());
+    (query.$and ||= []).push(constraint);
+}
+
+// Combining already paged search hits with a facet would drop matches on later pages.
+function applyText(query: Filter<ProblemDoc>, text: string) {
+    const $regex = new RegExp((text.length === 1 ? '^' : '') + escapeRegExp(text), 'i');
+    const choices: Filter<ProblemDoc>[] = [{ pid: { $regex } }, { title: { $regex } }, { tag: text }];
+    const id = /^P?(\d+)$/i.exec(text)?.[1];
+    if (id && Number.isSafeInteger(+id)) choices.push({ docId: +id });
+    (query.$and ||= []).push({ $or: choices });
+}
 
 export interface QueryContext {
     query: Filter<ProblemDoc>;
@@ -107,7 +144,11 @@ export class ProblemMainHandler extends Handler {
     @param('pjax', Types.Boolean)
     @param('quick', Types.Boolean)
     @param('sort', Types.Range(['default', 'recent']), true)
-    async get(domainId: string, page = 1, q = '', limit: number, pjax = false, quick = false, sortStrategy = 'default') {
+    @param('answer', Types.Range([...answerStates]), true)
+    async get(
+        domainId: string, page = 1, q = '', limit: number, pjax = false, quick = false,
+        sortStrategy = 'default', requestedAnswer?: AnswerState,
+    ) {
         this.response.template = 'problem_main.html';
         if (!limit || limit > this.ctx.setting.get('pagination.problem') || page > 1) limit = this.ctx.setting.get('pagination.problem');
         this.queryContext.query = buildQuery(this.user);
@@ -115,30 +156,18 @@ export class ProblemMainHandler extends Handler {
         // eslint-disable-next-line ts/no-shadow
         const query = this.queryContext.query;
         const psdict = {};
-        const search = Object.values(global.Hydro.module.problemSearch)[0] || defaultSearch;
-        const parsed = parser.parse(q, {
-            keywords: ['category', 'difficulty', 'namespace'],
-            offsets: false,
-            alwaysArray: true,
-            tokenize: true,
-        });
-        const category = parsed.category || [];
-        const text = (parsed.text || []).join(' ');
-        if (parsed.difficulty?.every((i) => Number.isSafeInteger(+i))) {
-            query.difficulty = { $in: parsed.difficulty.flatMap((i) => +i === 0 ? [0, undefined] : [+i]) };
-        }
-        if (category.length) query.$and = category.map((tag) => ({ tag }));
-        if (parsed.namespace?.length) {
-            const mappedPrefix = this.domain.namespaces?.[parsed.namespace[0]];
-            query.$and ||= [];
-            if (mappedPrefix) query.$and.push({ sort: new RegExp(`^${mappedPrefix}-`) });
-            else query.$and.push({ tag: parsed.namespace[0] });
-        }
+        const search = Object.values(global.Hydro.module.problemSearch)[0];
+        const { category, text } = applyFacets(query, q, this.domain.namespaces);
+        const answer = this.user.hasPriv(PRIV.PRIV_USER_PROFILE) ? requestedAnswer : undefined;
+        if (answer) await applyAnswerState(query, domainId, this.user._id, answer);
+        const combined = !!query.$and || !!query.difficulty;
         if (text) category.push(text);
         if (category.length) this.UiContext.extraTitleContent = category.join(',');
         let total = 0;
-        if (text) {
-            const result = await search(domainId, q, { skip: (page - 1) * limit, limit });
+        if (text && combined) applyText(query, text);
+        else if (text) {
+            const options = { skip: (page - 1) * limit, limit };
+            const result = search ? await search(domainId, q, options) : await defaultSearch(domainId, q, this.user, options);
             total = result.total;
             this.queryContext.pcountRelation = result.countRelation;
             if (!result.hits.length) this.queryContext.fail = true;
@@ -164,7 +193,6 @@ export class ProblemMainHandler extends Handler {
             ppcount = Math.ceil(total / limit);
         }
         if (sort.length) pdocs = pdocs.sort((a, b) => sort.indexOf(`${a.domainId}/${a.docId}`) - sort.indexOf(`${b.domainId}/${b.docId}`));
-        if (text && pcount > pdocs.length) pcount = pdocs.length;
         if (this.user.hasPriv(PRIV.PRIV_USER_PROFILE)) {
             Object.assign(psdict, await problem.getListStatus(
                 domainId, this.user._id,
@@ -176,10 +204,9 @@ export class ProblemMainHandler extends Handler {
                 title: this.renderTitle(this.translate('problem_main')),
                 fragments: (await Promise.all([
                     this.renderHTML('partials/problem_list.html', {
-                        page, ppcount, pcount, pdocs, psdict, qs: q, sort: sortStrategy,
+                        page, ppcount, pcount, pdocs, psdict, qs: q, sort: sortStrategy, answer, pcountRelation: this.queryContext.pcountRelation,
                     }),
-                    this.renderHTML('partials/problem_stat.html', { pcount, pcountRelation: this.queryContext.pcountRelation }),
-                    this.renderHTML('partials/problem_lucky.html', { qs: q }),
+                    this.renderHTML('partials/problem_lucky.html', { qs: q, answer }),
                 ])).map((i) => ({ html: i })),
             };
         } else {
@@ -191,6 +218,7 @@ export class ProblemMainHandler extends Handler {
                 pdocs,
                 psdict,
                 qs: q,
+                answer,
                 sort: sortStrategy,
             };
         }
@@ -279,12 +307,12 @@ export class ProblemMainHandler extends Handler {
 
 export class ProblemRandomHandler extends Handler {
     @param('q', Types.Content, true)
-    async get(domainId: string, qs = '') {
-        const category = flattenDeep(qs.split(' ')
-            .filter((i) => i.startsWith('category:'))
-            .map((i) => i.split('category:')[1]?.split(',')));
+    @param('answer', Types.Range([...answerStates]), true)
+    async get(domainId: string, qs = '', answer?: AnswerState) {
         const q = buildQuery(this.user);
-        if (category.length) q.$and = category.map((tag) => ({ tag }));
+        const { text } = applyFacets(q, qs, this.domain.namespaces);
+        if (text) applyText(q, text);
+        if (answer && this.user.hasPriv(PRIV.PRIV_USER_PROFILE)) await applyAnswerState(q, domainId, this.user._id, answer);
         await this.ctx.parallel('problem/list', q, this);
         const pid = await problem.random(domainId, q);
         if (!pid) throw new NoProblemError();

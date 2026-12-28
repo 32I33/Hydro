@@ -1,7 +1,7 @@
 {%- macro nav_item(item, label) -%}
 {% set _href = url(item.name, item.args, query=item.args.query(handler) if typeof(item.args.query) == 'function' else item.args.query or {}) %}
 {#- 访客点任何导航都先回登录页（首页除外，首页就是落地页） -#}
-{% set _target = _href if (item.name == 'homepage' or handler.user.hasPriv(PRIV.PRIV_USER_PROFILE)) else url('user_login', query={redirect: _href}) %}
+{% set _target = _href if (item.name in ['homepage', 'problem_main'] or handler.user.hasPriv(PRIV.PRIV_USER_PROFILE)) else url('user_login', query={redirect: _href}) %}
 <li class="nav__list-item">
   <a href="{{ _target }}" class="nav__item{% if page_name.startsWith(item.args.prefix) %} nav--active{% endif %}">
     {{ label or _(item.displayName or item.name) }}
