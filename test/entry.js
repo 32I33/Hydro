@@ -1,6 +1,8 @@
 process.env.CI = true;
-const version = process.versions.node.split('.').map((i) => i.padStart(2, '0'));
-version.pop();
-if (+version.join('.') < 18.08) throw new Error('Tests only available in NodeJS>=18.8');
+// Keep the challenge deterministic only in this isolated test process.
+require('@hydrooj/register');
+const captcha = require.resolve('../packages/hydrooj/src/lib/captcha');
+const original = require(captcha);
+require.cache[captcha].exports = { ...original, generateCaptchaText: () => 'ABCD' };
 require('hydrooj/bin/hydrooj');
 require('./main');

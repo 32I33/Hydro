@@ -6,19 +6,12 @@ import {
 } from 'node:test';
 import * as supertest from 'supertest';
 
-const Root = {
-    username: 'root',
-    password: '123456',
-    creditionals: null,
-};
-
 describe('App', () => {
     let agent;
     before(async () => {
         const init = Date.now();
         await new Promise((resolve) => {
             process.send = ((send) => (data) => {
-                console.log('send', data);
                 if (data === 'ready') {
                     agent = supertest.agent(require('hydrooj').httpServer);
                     resolve(null);
@@ -35,34 +28,27 @@ describe('App', () => {
         it(`GET ${route}`, () => agent.get(route).expect(200));
     }
 
-    it('API user', async () => {
-        await agent.get('/api/user?args={"id":1}&projection=uname').expect({ uname: 'Hydro' });
-        await agent.get('/api/user?args={"id":2}&projection=uname').expect(null);
+    it('returns the built-in account and no profile for a missing user', async () => {
+        await agent.get('/api/user?args={"id":1}&projection=uname').expect(200, { uname: 'AICOJ' });
+        const response = await agent.get('/api/user?args={"id":999999}&projection=uname').expect(200);
+        assert.strictEqual(response.body, null);
     });
 
-    it('Create User', async () => {
-        const redirect = await agent.post('/register')
-            .send({ mail: 'test@example.com' })
-            .expect(302)
-            .then((res) => res.headers.location);
-        await agent.post(redirect)
-            .send({ uname: Root.username, password: Root.password, verifyPassword: Root.password })
-            .expect(302);
+    it('does not expose public account registration', async () => {
+        await agent.post('/register').send({ mail: 'test@example.com' }).expect(404);
     });
 
-    it('Login', async () => {
-        const cookie = await agent.post('/login')
-            .send({ uname: Root.username, password: Root.password })
-            .expect(302)
-            .then((res) => res.headers['set-cookie']);
-        Root.creditionals = cookie;
+    it('requires a captcha for a provisioned student and accepts a fresh challenge', async () => {
+        const { UserModel } = require('hydrooj');
+        const student = { uname: 'teststudent', password: 'student-test-only' };
+        const uid = await UserModel.create('student@example.com', student.uname, student.password);
+        await agent.post('/login').send(student).expect(400);
+        await agent.get('/login/captcha').expect(200).expect('Cache-Control', /no-store/);
+        await agent.post('/login').send({ ...student, captcha: 'ABCD' }).expect(302);
+        await agent.get('/home/settings/account').expect(200);
+        await agent.get('/api/user').query({ args: JSON.stringify({ id: uid }), projection: 'uname' })
+            .expect(200, { uname: student.uname });
     });
-
-    it('API registered user', async () => {
-        await agent.get('/api/user?args={"id":2}&projection=uname').expect({ uname: 'root' });
-    });
-
-    // TODO add more tests
 
     const results: Record<string, autocannon.Result> = {};
     if (process.env.BENCHMARK) {
@@ -84,6 +70,5 @@ describe('App', () => {
             }));
             writeFileSync('./benchmark.json', JSON.stringify(metrics, null, 2));
         }
-        setTimeout(() => process.exit(0), 1000);
     });
 });
