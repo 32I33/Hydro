@@ -87,11 +87,14 @@
     .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function (p) {
       var totals = p.totals || {};
-      var pats = (p.activePatterns || []).slice(0, 3);
+      var mistakes = (p.activePatterns || []).filter(function (pattern) {
+        return pattern.tagKind === 'mistake';
+      });
+      var pats = mistakes.slice(0, 3);
       var practiced = (p.skillMatrix || []).filter(function (m) { return m.total > 0; });
       var mas = (practiced.length ? practiced : (p.mastery || [])).slice(0, 4);
       nProb.textContent = totals.distinctProblems == null ? '–' : totals.distinctProblems;
-      nPat.textContent = (p.activePatterns || []).length;
+      nPat.textContent = mistakes.length;
       nMas.textContent = practiced.length || (p.mastery || []).length;
 
       root.querySelector('.axh-grid').hidden = !pats.length && !mas.length;

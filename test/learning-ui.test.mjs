@@ -105,3 +105,16 @@ test('mobile expansion preserves the form, adapts to viewport and exits on Escap
     assert.equal(style['--editor-height'], undefined);
     assert.deepEqual([...events.keys()], ['click']);
 });
+
+test('home counts only active mistakes and selects three after filtering', () => {
+    const home = readFileSync(new URL('../packages/ui-default/templates/partials/homepage/ai_home.html', import.meta.url), 'utf8');
+    const select = new Function('p', [
+        'const nPat = {}, nProb = {}, nMas = {};',
+        home.slice(home.indexOf('var totals ='), home.indexOf("root.querySelector('.axh-grid').hidden")),
+        'return [nPat.textContent, pats.map(item => item.displayName)];',
+    ].join('\n'));
+    const other = [{ tagKind: 'knowledge' }, { tagKind: 'code_quality' }];
+    assert.deepEqual(select({ activePatterns: other }), [0, []]);
+    const mistakes = ['a', 'b', 'c', 'd'].map((displayName) => ({ tagKind: 'mistake', displayName }));
+    assert.deepEqual(select({ activePatterns: [...other, ...mistakes] }), [4, ['a', 'b', 'c']]);
+});
