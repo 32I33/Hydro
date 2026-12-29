@@ -18,9 +18,9 @@
   'training_main': '训练',
   'contest_main': '比赛',
   'homework_main': '作业',
-  'record_main': '记录',
+  'record_main': '全部评测',
   'ranking': '排名',
-  'domain_dashboard': '管理域',
+  'domain_dashboard': '班级管理',
   'manage_dashboard': '控制面板'
 } %}
 {#- 插件注入到用户下拉的节点没有中文名，这里补一层映射 -#}
@@ -31,7 +31,6 @@
 {#- 插件页面把 page_name 写成了中文标题，按路径判断当前页才能点亮顶栏 -#}
 {% set axPath = handler.request.path or '' %}
 {% set axOnGrowth = axPath.indexOf('/ai-coach/growth') >= 0 or axPath.indexOf('/ai-coach/reports') >= 0 or axPath.indexOf('/ai-coach/patterns') >= 0 %}
-{% set axOnPlan = axPath.indexOf('/ai-coach/plan') >= 0 %}
 
 <nav class="nav slideout-menu" id="menu">
   <div class="ax-nav">
@@ -49,6 +48,7 @@
           {{ nav_item(item, axLabels[item.name]) }}
         {% endif %}
       {%- endfor -%}
+      {% if templateExists("partials/coach_identity.html") %}
       <li class="nav__list-item">
         {% set growthUrl = url('ai_coach_growth') %}
         <a href="{{ growthUrl if handler.user.hasPriv(PRIV.PRIV_USER_PROFILE) else url('user_login', query={redirect: growthUrl}) }}" class="nav__item{% if axOnGrowth %} nav--active{% endif %}">成长档案</a>
@@ -56,13 +56,14 @@
       {% if handler.user.hasPerm(perm.PERM_VIEW_COACH_REPORT) %}
       <li class="nav__list-item"><a href="{{ url('ai_coach_teacher_page') }}" class="nav__item{% if axPath.indexOf('/ai-coach/teacher') >= 0 %} nav--active{% endif %}">班级周报</a></li>
       {% endif %}
+      {% endif %}
     </ol>
 
     <ol class="nav__list nav__list--secondary ax-nav__right">
     {% if handler.user.hasPriv(PRIV.PRIV_USER_PROFILE) %}
       <li class="nav__list-item">
         <span class="ax-stat__pill" title="{{ _('Accepted') }}">
-          <span class="ax-stat__coin">A</span>
+          <span class="ax-stat__coin" aria-hidden="true">✓</span>
           <span>{{ handler.user.nAccept or 0 }}</span>
         </span>
       </li>
@@ -76,41 +77,44 @@
             <img class="ax-user-head__avatar" loading="lazy" src="{{ avatarUrl(handler.user.avatar) }}" width="44" height="44" style="width:44px;height:44px" alt="">
             <span class="ax-user-head__info">
               <b class="ax-user-head__name">{% if handler.user.displayName and handler.user.displayName != handler.user.uname %}{{ handler.user.displayName }}{% else %}{{ handler.user.uname }}{% endif %}</b>
-              <span class="ax-user-head__meta">UID: {{ handler.user._id }}</span>
+              <span class="ax-user-head__meta">用户编号 {{ handler.user._id }}</span>
             </span>
-            <span class="ax-user-head__role">{% if handler.user.hasPriv(PRIV.PRIV_EDIT_SYSTEM) %}管理员{% elif handler.user.hasPriv(PRIV.PRIV_CREATE_DOMAIN) %}教师{% else %}学生{% endif %}</span>
+            <span class="ax-user-head__role">{% if handler.user.hasPriv(PRIV.PRIV_EDIT_SYSTEM) %}管理员{% elif handler.user.hasPerm(perm.PERM_VIEW_COACH_REPORT) %}教师{% else %}学生{% endif %}</span>
           </li>
 
           <li class="menu__item">
             <a href="{{ url('user_detail', uid=handler.user._id) }}" class="menu__link">
-              <span class="icon icon-account--circle"></span> {{ _('My Profile') }}
-              <span class="menu__meta">/user/{{ handler.user._id }}</span>
+              <span class="icon icon-account--circle"></span> 学习名片
             </a>
           </li>
           <li class="menu__item">
-            <a href="/record?uidOrName={{ handler.user._id }}" class="menu__link">
+            <a href="{{ url('record_main', query={uidOrName:handler.user._id}) }}" class="menu__link">
               <span class="icon icon-file"></span> {{ _('My Submissions') }}
               <span class="menu__meta menu__meta--pill">{{ handler.user.nAccept or 0 }} AC</span>
             </a>
           </li>
           <li class="menu__item">
             <a href="{{ url('home_domain') }}" class="menu__link">
-              <span class="icon icon-web"></span> {{ _('My Domains') }}
+              <span class="icon icon-web"></span> 我的班级
             </a>
           </li>
 
           <li class="menu__seperator"></li>
 
+          {% if handler.user.hasPerm(perm.PERM_VIEW_RECORD) %}
           <li class="menu__item">
-            <a href="/record" class="menu__link">
+            <a href="{{ url('record_main') }}" class="menu__link">
               <span class="icon icon-schedule"></span> {{ axLabels['record_main'] }}
             </a>
           </li>
+          {% endif %}
+          {% if handler.user.hasPerm(perm.PERM_VIEW_RANKING) %}
           <li class="menu__item">
-            <a href="/ranking" class="menu__link">
+            <a href="{{ url('ranking') }}" class="menu__link">
               <span class="icon icon-award"></span> {{ axLabels['ranking'] }}
             </a>
           </li>
+          {% endif %}
           {% if handler.user.hasPriv(PRIV.PRIV_EDIT_DOMAIN) %}
           <li class="menu__item">
             <a href="{{ url('domain_dashboard') }}" class="menu__link">
@@ -217,7 +221,7 @@
   function enhance(sel) {
     if (sel.dataset.axSelEnhanced) return;
     // Cropped dashboard panels need the browser's own top-layer option list.
-    if (sel.multiple || sel.size > 1 || sel.closest('.ax-workspace')) return;
+    if (sel.multiple || sel.size > 1 || sel.closest('.ax-workspace, .ax-history-filter')) return;
     if (sel.options.length < 2) return;
     var style = window.getComputedStyle(sel);
     if (style.display === 'none' || style.visibility === 'hidden') return;

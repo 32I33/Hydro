@@ -10,6 +10,10 @@
   + ("&allDomain=1" if allDomain else "")
 ) }}
 {{ set(UiContext, 'rids', rdocs.map(eval("rdoc=>rdoc._id.toString()"))) }}
+{% set mine = handler.user.hasPriv(PRIV.PRIV_USER_PROFILE) and filterUidOrName and filterUidOrName == handler.user._id.toString() %}
+{% set filtered = filterPid or filterTid or filterLang or typeof(filterStatus) == 'number' or (filterUidOrName and not mine) %}
+{% set myRecords = url('record_main', query={uidOrName:handler.user._id}) %}
+{% set allRecords = url('record_main') %}
 <div class="row">
   <div class="medium-12 columns">
     {% set _recAc = [] %}
@@ -22,15 +26,10 @@
       {% endif %}
     {% endfor %}
     <div class="ax-camp ax-camp--flush">
-      <nav class="ax-crumb">
-        <a href="/">首页</a><i>/</i>
-        <span>评测记录</span>
-      </nav>
       <header class="ax-page-head ax-panel">
         <div class="ax-page-head__main">
-          <span class="ax-eyebrow">AICOJ · 在线评测</span>
-          <h1 class="ax-page-title">评测记录</h1>
-          <p class="ax-page-sub">全站提交流水，可按用户 / 题目 / 比赛 / 语言 / 状态筛选</p>
+          <h1 class="ax-page-title">{{ '我的提交' if mine else '评测记录' }}</h1>
+          <p class="ax-page-sub">{{ '点击评测结果，查看这次提交的代码和测试点。' if mine else '查看当前筛选范围内的提交和评测结果。' }}</p>
         </div>
         <div class="ax-page-head__side">
           <div class="ax-head-stat">
@@ -56,66 +55,74 @@
           </div>
         </div>
       </header>
-    <form method="get">
-      <div class="section">
-        <div class="section__header">
-          <h1 class="section__title">{{ _('Filter') }}</h1>
-          <div class="section__tools">
-            <button type="submit" class="primary button"><span class="icon icon-filter"></span> {{ _('Filter') }}</button>
-            <a href="{{ url('record_main') }}" class="button">{{ _('Reset') }}</a>
+    <nav class="ax-history-links" aria-label="评测范围">
+      {% if handler.user.hasPriv(PRIV.PRIV_USER_PROFILE) %}
+        <a href="{{ myRecords }}"{% if mine %} aria-current="page"{% endif %}>我的提交</a>
+      {% endif %}
+      {% if handler.user.hasPerm(perm.PERM_VIEW_RECORD) %}
+        <a href="{{ allRecords }}"{% if not mine %} aria-current="page"{% endif %}>全部记录</a>
+      {% endif %}
+    </nav>
+    <details class="section ax-history-filter"{% if filtered %} open{% endif %}>
+      <summary><span class="icon icon-filter"></span> {{ '已应用筛选条件' if filtered else '筛选记录' }}</summary>
+      <form method="get">
+        <div class="ax-history-fields">
+          <div>
+            <label class="filter-user">
+              用户名或编号
+              <input name="uidOrName" type="text" class="textbox" value="{{ filterUidOrName }}" autocomplete="off">
+            </label>
+          </div>
+          <div>
+            <label>
+              题目
+              <input name="pid" type="text" class="textbox" value="{{ filterPid }}">
+            </label>
+          </div>
+          <div>
+            <label>
+              比赛编号
+              <input name="tid" type="text" class="textbox" value="{{ filterTid }}">
+            </label>
+          </div>
+          <div>
+            <label for="record-language">语言</label>
+            <select id="record-language" class="compact select" name="lang">
+              <option value="">{{ _('All Languages') }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="record-status">评测结果</label>
+            <select id="record-status" class="compact select" name="status">
+              <option value="" {% if typeof(filterStatus) != 'number' %}selected{% endif %}>全部结果</option>
+              {%- for k,v in utils.status.STATUS_TEXTS -%}
+              <option value="{{k}}" {% if filterStatus == k %}selected{% endif %}>{{ _(v) }}</option>
+              {%- endfor -%}
+            </select>
           </div>
         </div>
-        <div class="section__body">
-          <div class="row">
-            <div class="medium-2 columns">
-              <label class="filter-user">
-                {{ _('By Username / UID') }}
-                <input name="uidOrName" type="text" class="textbox" value="{{ filterUidOrName }}" autocomplete="off" data-autofocus>
-              </label>
-            </div>
-            <div class="medium-2 columns">
-              <label>
-                {{ _('By Problem') }}
-                <input name="pid" type="text" class="textbox" value="{{ filterPid }}">
-              </label>
-            </div>
-            <div class="medium-2 columns">
-              <label>
-                {{ _('By Contest') }}
-                <input name="tid" type="text" class="textbox" value="{{ filterTid }}">
-              </label>
-            </div>
-            <div class="medium-3 columns">
-              <label>
-                {{ _('By Language') }}
-              </label>
-              <select class="compact select" name="lang">
-                <option value="">{{ _('All Languages') }}</option>
-              </select>
-            </div>
-            <div class="medium-3 columns">
-              <label>
-                {{ _('By Status') }}
-              </label>
-              <select class="compact select" name="status">
-                <option value="" {% if typeof(filterStatus) != 'number' %}selected{% else %}{% endif %}>{{ _('All Submissions') }}</option>
-                {%- for k,v in utils.status.STATUS_TEXTS -%}
-                <option value="{{k}}" {% if filterStatus == k %}selected{% else %}{% endif %}>{{v}}</option>
-                {%- endfor -%}
-              </select>
-            </div>
-          </div>
+        <div class="ax-history-filter__actions">
+          <button type="submit" class="primary button">应用筛选</button>
+          <a href="{{ myRecords if mine else allRecords }}" class="button">重置</a>
         </div>
-      </div>
-    </form>
-    <div class="section">
+      </form>
+    </details>
+    <div class="section ax-history-results">
       <div class="section__body no-padding">
       {% if not rdocs.length %}
-        {% if not filterUidOrName and not filterPid and not filterTid %}
-        {{ nothing.render('Oh, there is no task in the queue!') }}
-        {% else %}
-        {{ nothing.render('Oh, there are no tasks that match the filter!') }}
-        {% endif %}
+        <div class="ax-history-empty">
+          <img src="/components/navigation/aicoj-mascot-128.png" width="64" height="64" alt="">
+          {% if filtered or page > 1 %}
+            <h2>没有找到符合条件的提交</h2>
+            <a class="ax-btn" href="{{ myRecords if mine else allRecords }}">清除筛选并回到第一页</a>
+          {% elif mine %}
+            <h2>还没有提交代码</h2>
+            <p>选一道题，先用样例自测。提交后，就能在这里查看结果。</p>
+            <a class="ax-btn ax-btn--primary" href="{{ url('problem_main') }}">去选题</a>
+          {% else %}
+            <h2>暂时没有评测记录</h2>
+          {% endif %}
+        </div>
       {% else %}
         <div class="ax-table-scroll">
         <table class="data-table record_main__table">
@@ -132,11 +139,11 @@
             <tr>
               <th class="col--status record-status--border">{{ _('Status') }}</th>
               <th class="col--problem">{{ _('Problem') }}</th>
-              <th class="col--submit-by">{{ _('Submit By') }}</th>
+              <th class="col--submit-by">提交者</th>
               <th class="col--time">{{ _('Time') }}</th>
               <th class="col--memory">{{ _('Memory') }}</th>
               <th class="col--lang">{{ _('Language') }}</th>
-              <th class="col--submit-at">{{ _('Submit At') }}</th>
+              <th class="col--submit-at">提交时间</th>
             </tr>
           </thead>
           <tbody>
@@ -155,7 +162,7 @@
               (('&tid=' + filterTid) if filterTid else '')
               + (('&uidOrName=' + filterUidOrName) if filterUidOrName else '')
               + (('&lang=' + filterLang) if filterLang else '')
-              + (('&status=' + filterStatus) if filterStatus else '')
+              + (('&status=' + filterStatus) if typeof(filterStatus) == 'number' else '')
               + (('&pid=' + filterPid) if filterPid else '')
               + ('&all=1' if all else '')
               + ('&allDomain=1' if allDomain else '') }}">{{ _('pager_next') }}</a>

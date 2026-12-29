@@ -35,6 +35,7 @@ import './aicoj/problem.css';
 import './aicoj/camp.css';
 import './aicoj/pages.css';
 import './aicoj/home.css';
+import './aicoj/learner.css';
 
 // load all page stylesheets
 const pageStyleReq = require.context('../', true, /\.page\.styl$/i);

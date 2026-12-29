@@ -101,66 +101,32 @@ html body ::-webkit-scrollbar-thumb:hover {
   background: var(--ax-muted);
 }
 
-/* ---------- 页脚 ----------
-   原来的 $footer-bg-color 带淡紫调，整条像一块旧 bleed；
-   改成白纸面 + 橙色像素条 + 墨线硬边，链接走橙主色。 */
+/* Compact site footer. Keep domain and site-specific links on their own row. */
 html body .footer {
-  position: relative;
   margin-top: 28px;
-  padding-top: 10px;
-  border-top: 2px solid var(--ax-line);
+  padding: 18px 0;
+  border-top: var(--ax-frame);
   background: var(--ax-surface);
   color: var(--ax-text-2);
   font-size: 13px;
-  box-shadow: inset 0 6px 0 -4px var(--ax-primary-bright);
 }
-
-/* 顶部橙色像素条：橙色短段 + 墨色隔断，像素街机的分隔感 */
-html body .footer::before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 0;
-  right: 0;
-  height: 6px;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--ax-primary-bright) 0 26px,
-    var(--ax-line) 26px 32px
-  );
-  pointer-events: none;
+.ax-foot, .ax-foot nav, .ax-foot__settings > ol, .ax-foot__extra ol, .ax-foot__brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-
-html body .footer h1 {
-  font-family: var(--ax-font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--ax-ink);
-}
-
-html body .footer h1::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 6px;
-  background: var(--ax-primary-bright);
-  border: 1px solid var(--ax-line);
-  vertical-align: 1px;
-}
-
-html body .footer__category__item a {
-  color: var(--ax-text-2);
-  text-decoration: none;
-  border-bottom: 1px dashed transparent;
-}
-
-html body .footer__category__item a:hover {
-  color: var(--ax-primary);
-  border-bottom-color: var(--ax-primary);
-  text-decoration: none;
+.ax-foot { justify-content: space-between; }
+html body .ax-foot a { color: inherit; text-decoration: none; line-height: 2; }
+html body .ax-foot a:hover { color: var(--ax-primary); text-decoration: underline; }
+html body .ax-foot__brand { color: var(--ax-ink); font: 900 17px var(--ax-font-head); gap: 8px; }
+.ax-foot__settings > ol > li { cursor: pointer; margin: 0; padding: 0; }
+.ax-foot__extra ol:not(:empty) { margin-top: 12px; }
+@media (max-width: 760px) {
+  .ax-foot nav { order: 2; width: 100%; gap: 2px 14px; }
 }
 
 /* ---------- 主内容容器 ---------- */

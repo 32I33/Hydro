@@ -1,0 +1,142 @@
+/* Learning profile and account navigation. */
+.ax-profile__identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: clamp(18px, 3vw, 32px);
+  background: radial-gradient(var(--ax-surface-4) .8px, transparent .9px) 0 0 / 16px 16px;
+  color: var(--ax-muted);
+  font-size: 13px;
+}
+.ax-profile__identity img {
+  background: var(--ax-amber-soft);
+  border: var(--ax-frame);
+  border-radius: var(--ax-radius-lg);
+  box-shadow: var(--ax-shadow-2);
+}
+.ax-profile__label { color: var(--ax-primary); font-weight: 800; }
+.ax-profile__identity h1 {
+  font: 800 clamp(22px, 3vw, 32px)/1.25 var(--ax-font-head);
+  color: var(--ax-ink);
+  overflow-wrap: anywhere;
+  margin: 4px 0 8px;
+}
+.ax-profile__identity small { font-size: 16px; }
+.ax-profile__actions, .ax-profile__contact, .ax-history-filter__actions, .ax-history-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ax-profile__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: var(--ax-frame);
+  text-align: center;
+  padding: 18px 0;
+  margin: 0;
+  background: var(--ax-surface-2);
+}
+.ax-profile__stats div + div { border-left: var(--ax-divider); }
+.ax-profile__stats dt { color: var(--ax-text-2); font-size: 14px; }
+.ax-profile__stats dd { font: 800 26px/1.2 var(--ax-font-mono); margin: 6px 0 0; }
+.ax-profile__stats div:first-child dd { color: var(--ax-green); }
+.ax-profile__more { font-size: 14px; padding: 0 20px; }
+.ax-profile__more summary, .ax-history-filter summary { padding: 15px 0; cursor: pointer; font-weight: 700; }
+.ax-profile__more p, .ax-profile__contact:not(:empty) { margin: 0 0 14px; }
+.ax-profile__contact-item { font-size: 18px; }
+.ax-profile__empty, .ax-history-empty { text-align: center; padding: 40px 18px; }
+.ax-profile__empty b, .ax-history-empty h2 { font-size: 19px; line-height: 1.4; margin: 8px 0 16px; }
+.ax-profile__empty p, .ax-history-empty p { font-size: 15px; color: var(--ax-muted); margin: 10px 0 20px; }
+.ax-account-menu h2 {
+  margin: 0;
+  padding: 16px 18px;
+  background: var(--ax-amber-soft);
+  border-bottom: var(--ax-frame);
+  font-size: 18px;
+  font-weight: 800;
+}
+html body .ax-account-menu .menu__link { font-size: 15px; padding: 14px 18px; }
+html body .ax-account-menu .menu__link.active { background: var(--ax-ink); color: var(--ax-surface); }
+
+/* Submission history. Use the same filter form for personal and domain-wide views. */
+.ax-history-links { margin: 18px 0; }
+html body .ax-history-links a {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 10px 16px;
+  text-decoration: none;
+  color: var(--ax-ink);
+  border-radius: var(--ax-radius);
+}
+html body .ax-history-links a:hover { background: var(--ax-amber-soft); }
+html body .ax-history-links a[aria-current] { background: var(--ax-ink); color: var(--ax-surface); }
+html body .ax-history-filter { overflow: visible; }
+.ax-history-filter summary { padding-inline: 18px; font-size: 15px; }
+.ax-history-filter[open] summary { border-bottom: var(--ax-divider); }
+.ax-history-filter__actions { padding: 0 18px 16px; }
+@media (max-width: 1000px) {
+  .ax-profile__identity { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+  .ax-profile__actions { grid-column: 1 / -1; }
+  .ax-profile__identity img { width: 68px; height: 68px; }
+  .ax-profile__stats dt { font-size: 13px; }
+  html body .ax-account-menu .menu__link { font-size: 14px; padding: 14px 10px; }
+}
+
+.ax-profile__cover { width: 100%; max-height: 150px; display: block; object-fit: cover; }
+html body .ax-classes, html body .ax-account-menu, html body .ax-history-results { overflow: hidden; }
+html body .ax-account-menu .menu__link.active .icon { color: inherit; }
+.ax-history-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  padding: 18px;
+}
+.ax-history-fields > div { min-width: 0; }
+.ax-history-fields label { display: block; margin: 0; font-size: 14px; font-weight: 700; }
+.ax-history-fields label[for] { padding-bottom: 0; }
+html body .ax-history-fields :is(.autocomplete-wrapper, .textbox, select.select) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: var(--ax-frame);
+  border-radius: var(--ax-radius-sm);
+  margin: 6px 0 0;
+  min-height: 38px;
+  background: var(--ax-surface);
+  color: var(--ax-ink);
+}
+html body .ax-history-fields .autocomplete-dummy { display: none; }
+.ax-history-fields .autocomplete-container input { min-width: 0; padding-inline: 8px; }
+.ax-history-fields .autocomplete-wrapper:focus-within { outline: var(--ax-focus); outline-offset: 2px; }
+html body .ax-history-results .record_main__table .record-status--text.pending,
+html body .ax-history-results .record_main__table .record-status--text.progress {
+  color: var(--ax-primary-wash) !important;
+}
+.ax-history-results .record-status--text.pending span,
+.ax-history-results .record-status--text.progress span { display: none; }
+.ax-account-avatar__main, .ax-classes__head, .ax-class, .ax-classes__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ax-account-avatar__main, .ax-classes__head, .ax-class { padding: clamp(16px, 2vw, 24px); }
+.ax-account-avatar__main img { border: var(--ax-frame); border-radius: var(--ax-radius); }
+.ax-account-avatar__main h1, .ax-classes__head h1 { font-size: 22px; font-weight: 800; margin: 0; }
+.ax-account-avatar__main p, .ax-classes__head p, .ax-class p {
+  margin: 6px 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ax-text-2);
+}
+.ax-account-avatar .changeAvatar:not(:empty) { padding: 0 22px 18px; }
+.ax-classes__head, .ax-class { justify-content: space-between; flex-wrap: wrap; overflow-wrap: anywhere; }
+.ax-classes__actions { flex-wrap: wrap; }
+.ax-classes__head { background: var(--ax-amber-soft); }
+.ax-classes__head, .ax-class { border-bottom: var(--ax-divider); }
+.ax-class h2 { font-size: 18px; line-height: 1.4; font-weight: 700; margin: 0; }
+@media (max-width: 500px) {
+  .ax-account-avatar__main img { width: 60px; height: 60px; }
+  .ax-history-fields { grid-template-columns: minmax(0, 1fr); }
+}

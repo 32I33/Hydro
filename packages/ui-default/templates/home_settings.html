@@ -1,19 +1,25 @@
 {% extends "layout/home_base.html" %}
 {% block home_content %}
 {% if category == "account" %}
-  <div class="section" id="upload_avatar" data-heading-extract-to="#menu-item-home_account" style="nojs--hide">
-    <div class="section__header">
-      <h1 class="section__title" id="avatar" data-heading>{{ _('Avatar') }}</h1>
+  <section class="section ax-account-avatar" id="upload_avatar" data-heading-extract-to="#menu-item-home_account">
+    <div class="ax-account-avatar__main">
+      <img width="84" height="84" src="{{ avatarUrl(current.avatar, 96) }}" alt="">
+      <div>
+        <h1 id="avatar" data-heading>{{ _('Avatar') }}</h1>
+        <p>上传 JPG 或 PNG 图片，大小不超过 8 MB。</p>
+        <button type="button" class="change-avatar button rounded primary nojs--hide">{{ _('Change avatar') }}</button>
+      </div>
     </div>
-    <div class="section__body typo">
-      <p>{{ _('支持 JPG 或 PNG 图片，大小不超过 8 MB。未上传时使用默认头像。')|safe }}</p>
+    <div class="changeAvatar"></div>
+  </section>
+{% elif category == 'domain' %}
+  <section class="section ax-classes__head">
+    <div>
+      <h1>班级设置</h1>
+      <p>当前班级 · {{ handler.domain.name }}</p>
     </div>
-    <div class="section__body">
-      <img width="128px" height="128px" src="{{ avatarUrl(current.avatar, 128) }}" alt="{{ current.uname }}">
-      <div class="changeAvatar"></div>
-      <button class="change-avatar button rounded primary">{{ _('Change avatar') }}</button>
-    </div>
-  </div>
+    <a class="ax-btn" href="{{ url('home_domain') }}">切换班级</a>
+  </section>
 {% endif %}
 <div class="section" data-heading-extract-to="#menu-item-home_{{ category }}">
   {% include "partials/setting.html" %}

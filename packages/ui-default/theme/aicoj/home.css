@@ -180,68 +180,66 @@ html body .axh-home {
   margin: 0 auto 20px;
 }
 html body .axh-hero {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
-  gap: 22px;
-  padding: 24px 26px 22px;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 36%);
+  align-items: center;
   background: var(--ax-surface);
-  border: 2px solid var(--ax-line);
+  border: var(--ax-frame);
   border-radius: var(--ax-radius-xl);
   box-shadow: var(--ax-shadow-3);
   overflow: hidden;
 }
-html body .axh-hero::after {
-  content: "";
-  position: absolute;
-  right: -60px;
-  bottom: -70px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, var(--ax-primary-soft), transparent 70%);
-  pointer-events: none;
+.axh-intro { padding: clamp(20px, 3vw, 36px); }
+.axh-scene {
+  display: block;
+  width: 100%;
+  color: var(--ax-ink);
+  background: radial-gradient(var(--ax-surface-4) 1px, transparent 1px) 0 0 / 16px 16px;
+  image-rendering: pixelated;
 }
-html body .axh-hero__label {
-  font-family: var(--ax-font-mono);
-  font-size: 10.5px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
+.axh-hero__label {
   color: var(--ax-primary);
-  margin-bottom: 10px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.axh-hero__label span {
+  font: 700 12px var(--ax-font-mono);
+  padding: 3px 7px;
+  margin-left: 6px;
+  border-radius: 6px;
+  background: var(--ax-amber-soft);
+  color: var(--ax-ink);
 }
 html body .axh-hero__title {
-  font-family: var(--ax-font-head);
-  font-size: 27px;
-  line-height: 1.3;
+  margin: 10px 0;
   color: var(--ax-ink);
-  margin: 0 0 8px;
+  font: 800 clamp(24px, 3vw, 34px)/1.32 var(--ax-font-head);
+  overflow-wrap: anywhere;
 }
 html body .axh-hero__desc {
-  font-size: 13.5px;
-  line-height: 1.75;
+  margin: 0 0 20px;
   color: var(--ax-text-2);
-  margin: 0 0 16px;
-  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.65;
 }
-html body .axh-hero__stats {
+.axh-hero__stats {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: var(--ax-frame);
+  background: var(--ax-surface-2);
+  padding: 14px 0;
+}
+.axh-hero__stat {
   display: flex;
-  flex-wrap: wrap;
-  gap: 26px;
-  margin-bottom: 16px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--ax-text-2);
+  font-size: 14px;
 }
-html body .axh-hero__stat b {
-  display: block;
-  font-family: var(--ax-font-head);
-  font-size: 24px;
-  line-height: 1.1;
-  color: var(--ax-ink);
-}
-html body .axh-hero__stat span {
-  font-size: 11.5px;
-  color: var(--ax-muted);
-  letter-spacing: .02em;
-}
+.axh-hero__stat + .axh-hero__stat { border-left: var(--ax-divider); }
+.axh-hero__stat b { font: 800 24px/1.1 var(--ax-font-mono); color: var(--ax-ink); }
 html body .axh-hero__actions .axh-btn:first-child {
   background: var(--ax-primary-bright, #ff5e1a);
   color: var(--ax-ink);
@@ -267,32 +265,55 @@ html body .axh-btn--primary {
   color: var(--ax-on-bright);
 }
 html body .axh-btn--primary:hover { background: var(--ax-primary); color: var(--ax-surface); }
-html body .axh-hero__side {
-  position: relative;
-  z-index: 1;
+/* Actions link directly to the current domain and personal history. */
+.axh-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+html body .axh-shortcuts a {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  justify-content: center;
-  padding: 14px 16px;
-  background: var(--ax-surface-2);
-  border: 2px dashed var(--ax-line-soft);
-  border-radius: var(--ax-radius-lg);
+  gap: 12px;
+  padding: 17px;
+  align-items: center;
+  border: var(--ax-frame);
+  border-radius: var(--ax-radius);
+  box-shadow: var(--ax-shadow-2);
+  background: var(--ax-surface);
+  color: var(--ax-ink);
+  text-decoration: none;
 }
-html body .axh-hero__side b {
-  font-family: var(--ax-font-mono);
-  font-size: 10.5px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--ax-muted);
+html body .axh-shortcuts a:is(:hover, :focus-visible) {
+  background: var(--ax-amber-soft);
+  outline-offset: 4px;
 }
-html body .axh-hero__side span {
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--ax-ink-soft);
+.axh-shortcuts a::after { content: '→'; margin-left: auto; font-size: 20px; }
+.axh-shortcuts .icon {
+  padding: 10px;
+  border: var(--ax-frame);
+  border-radius: var(--ax-radius-sm);
+  background: var(--ax-amber-soft);
+  font-size: 19px;
+}
+.axh-shortcuts a:nth-child(2) .icon { background: var(--ax-primary-soft); }
+.axh-shortcuts a:nth-child(3) .icon { background: var(--ax-mint-soft); }
+.axh-shortcuts b { font-size: 17px; }
+.axh-shortcuts small { display: block; color: var(--ax-muted); margin-top: 4px; font-size: 13px; }
+@media (max-width: 900px) {
+  .axh-scene { display: none; }
+  .axh-shortcuts { gap: 10px; }
+  html body .axh-shortcuts a { padding: 12px; }
+  .axh-shortcuts a::after, .axh-shortcuts small { display: none; }
+}
+@media (max-width: 620px) {
+  .axh-intro { padding: 18px 14px; }
+  .axh-hero__stat, html body .axh-shortcuts a { flex-direction: column; font-size: 12px; gap: 6px; }
+  .axh-shortcuts b { font-size: 14px; }
+  html body .axh-shortcuts a { padding: 11px 2px; }
+  html body .axh-hero__actions .axh-btn { font-size: 14px; padding: 10px 12px; }
 }
 
-/* ---------- 登录首页：两列面板 ---------- */
 html body .axh-grid[hidden] { display: none; }
 html body .axh-grid {
   display: grid;

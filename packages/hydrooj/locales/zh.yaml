@@ -6,7 +6,7 @@ __langname: 简体中文
 '{0} {1} delete your discussion reply {2} in "{3}"({4}).': '{0} {1} 从讨论 {3}({4}) 删除了你的回复 {2}。'
 '{0} comments': '{0} 条评论'
 '{0} discussions': '{0} 条讨论'
-'{0} is a moderator of this domain.': '{0}是这个域的管理者之一。'
+'{0} is a moderator of this domain.': '{0}是这个班级的管理者之一。'
 '{0} limit exceeded (limit: {2} operations in {1} seconds).': '{0} 超过频率限制。限制：{1} 秒内最多 {2} 次操作。'
 '{0} problems': '{0} 道题'
 '{0} sections': '{0} 小节'
@@ -23,7 +23,7 @@ __langname: 简体中文
 '↓ # Stars': '↓ 收藏数'
 '↓ Create Time': '↓ 创建时间'
 '↓ Update Time': '↓ 更新时间'
-'A domain ID cannot be changed after creation. It is supposed to be:': '创建后将无法更改 ID。ID 必须满足以下条件：'
+'A domain ID cannot be changed after creation. It is supposed to be:': '班级编号在创建后无法更改，需满足以下条件。'
 'Copy "{data}" failed :(': '复制“{data}”失败 :('
 'Copy failed :(': '复制失败 :('
 'Current dataset: {0}': '当前测试数据: {0}'
@@ -37,7 +37,7 @@ __langname: 简体中文
 'On line {0}: Read {1}, expect {2}.': 第 {0} 行的答案错误，读取到 {1}，但期望 {2}。
 'Or upload a file:': 或者上传一个文件：
 'Original score: {0}': '原得分: {0}'
-'Role {1} already exists in domain {0}.': '域 {0} 中已存在角色 {1}。'
+'Role {1} already exists in domain {0}.': '班级 {0} 中已存在角色 {1}。'
 'Solved {0} problems, RP: {1} (No. {2})': '解决了 {0} 道题目，RP: {1} (No. {2})'
 'The value `{1}` of {0} already exists.': '{0} 的值 `{1}` 已经存在。'
 'Yes': 是
@@ -78,12 +78,12 @@ All: 全部
 Allow builtin-login: 启用内置登录
 Allow users send messages: 允许用户使用私信
 Allow using gravatar:email qq:id github:name url:link format.: 允许使用 gravatar:email，qq:id，github:name，url:link 格式。
-Allowed langs: 域内允许使用的提交语言
+Allowed langs: 班级内允许使用的提交语言
 Always granted all privileges: 总是拥有所有权限
 An error has occurred.: 发生了一个错误。
 An example of dataset: 测试数据集的一个例子
-Any user is allowed to join this domain with an invitation code: 任意用户都可以通过邀请码加入此域
-Any user is allowed to join this domain: 任意用户都可以加入此域
+Any user is allowed to join this domain with an invitation code: 任意用户都可以通过邀请码加入该班级
+Any user is allowed to join this domain: 任意用户都可以加入该班级
 API: API
 Argument {0} is invalid.: 非法的参数 {0} 。
 Arguments: 参数
@@ -111,7 +111,7 @@ Boom!: 炸了！
 Browser: 浏览器
 Built-in: 内置
 Bulletin: 公告
-By clicking the button, you will become a member of the domain {0}.: 点击按钮，您将成为域 {0} 的成员。
+By clicking the button, you will become a member of the domain {0}.: 确认加入后，你将成为「{0}」的成员。
 By Contest: 由比赛
 By Problem: 由题目
 By Username / UID: 由用户名或 UID
@@ -198,7 +198,7 @@ Create contests: 创建比赛
 Create Discussion in {0}: 在 {0} 下创建讨论
 Create Discussion: 创建讨论
 Create discussions: 创建讨论
-Create Domain: 创建域
+Create Domain: 创建班级
 Create homework: 创建作业
 Create Homework: 创建作业
 Create Link: 创建链接
@@ -211,7 +211,7 @@ Create training plans: 创建训练计划
 Create: 创建
 Created By: 创建人
 Current dataset comes from: 当前数据集来自
-current domain: 当前域
+current domain: 当前班级
 Current Email: 当前电子邮件
 Current Location: 当前位置
 Current password doesn't match.: 当前密码输入错误。
@@ -244,7 +244,7 @@ Delete Selected Roles: 删除所选角色
 delete: 删除
 Delete: 删除
 Description: 说明
-Destination Domain: 目标域
+Destination Domain: 目标班级
 Development: 开发
 Difficulty Algorithm: 难度算法
 Difficulty by admin: 管理员设定的难度
@@ -271,25 +271,25 @@ Display Name: 显示名
 display_name: 显示名
 Do not discuss solutions otherwise you will be regarded as cheating and then lose qualifications.: 请勿讨论解法，否则以作弊论处并且将失去参赛资格。
 Document {2} not found.: 文档 {2} 不存在。
-Domain {0} already exists.: 域 {0} 已经存在。
-Domain {0} is bulit-in and cannot be modified.: 域 {0} 为内置，不可修改。
-Domain {0} not found.: 域 {0} 不存在。
-Domain ID cannot be changed once the domain is created.: 在创建后不能更改 ID。
-Domain ID: 域 ID
-domain_create: 创建域
-domain_dashboard: 管理域
+Domain {0} already exists.: 班级 {0} 已经存在。
+Domain {0} is bulit-in and cannot be modified.: 班级 {0} 为内置，不可修改。
+Domain {0} not found.: 班级 {0} 不存在。
+Domain ID cannot be changed once the domain is created.: 班级创建后不能修改编号。
+Domain ID: 班级编号
+domain_create: 创建班级
+domain_dashboard: 管理班级
 domain_discussion: 讨论节点
-domain_edit: 编辑域资料
+domain_edit: 编辑班级资料
 domain_file: 我的文件
 domain_group: 管理小组
-domain_join_applications: 加域申请
-domain_join: 加入域
+domain_join_applications: 加入班级申请
+domain_join: 加入班级
 domain_main: 首页
 domain_permission: 管理权限
 domain_role: 管理角色
 domain_user: 管理用户
-domain: 域
-Domain: 域
+domain: 班级
+Domain: 班级
 Don't have an account?: 还没有账户？
 Done: 已结束
 Download Dataset: 下载数据集
@@ -302,12 +302,12 @@ Duration: 持续时间
 Edit any contests: 修改任意的比赛
 Edit any homework: 修改任意的作业
 Edit Contest: 编辑比赛
-Edit description of this domain: 修改此域描述
+Edit description of this domain: 修改该班级描述
 Edit discussion replies of own discussion: 修改自己讨论中的回复
 Edit discussion replies: 修改讨论的回复
 Edit discussions: 修改讨论
-Edit domain settings: 编辑域设置
-Edit Domain: 编辑域
+Edit domain settings: 编辑班级设置
+Edit Domain: 编辑班级
 Edit Homework: 编辑作业
 Edit own contests: 修改自己的比赛
 Edit own discussion replies: 修改讨论中自己的回复
@@ -346,7 +346,7 @@ Export as {0}: 导出为 {0}
 Export Groups: 批量导出小组
 Extension (days): 最长延期 (日)
 Extension Score Penalty: 延期递交扣分规则
-Failed to join the domain. You are already a member.: 加入域失败，您已是该域的成员。
+Failed to join the domain. You are already a member.: 你已经加入了这个班级。
 Feedback: 反馈
 Field {0} or {1} validation failed. ({2}): 字段 {0} 或 {1} 验证失败。 ({2})
 Field {0} or {1} validation failed.: 字段 {0} 或 {1} 验证失败。
@@ -363,7 +363,7 @@ Gender: 性别
 General Issue: 一般问题
 Hard Deadline: 最终截止时间
 Hash: 散列
-Have ALL PERMISSIONS in this domain: 在此域中拥有全部权限
+Have ALL PERMISSIONS in this domain: 在该班级中拥有全部权限
 He: 他
 Help: 帮助
 Hidden: 隐藏
@@ -375,9 +375,9 @@ highlight: 高亮
 Highlight: 高亮
 Hint: 提示
 home_account: 账户设置
-home_domain_account: 当前域的设置
-home_domain_create: 创建域
-home_domain: 我的域
+home_domain_account: 当前班级设置
+home_domain_create: 创建班级
+home_domain: 我的班级
 home_files: 我的文件
 home_messages: 站内消息
 home_preference: 偏好设置
@@ -476,7 +476,7 @@ Lost Password: 忘记密码
 Lucky: 手气不错
 Mail From: 发件人
 manage_dashboard: 控制面板
-manage_join_applications: 加域申请
+manage_join_applications: 加入班级申请
 manage_module: 管理模块
 manage_setting: 系统设置
 manage_user_import: 导入用户
@@ -535,7 +535,7 @@ Method: 方法
 Month: 月
 Monthly Popular: 月度最受欢迎
 Most Upvoted Solutions: 最被赞同的题解
-My Domains: 我的域
+My Domains: 我的班级
 My Files: 我的文件
 My Profile: 我的资料
 My Recent Submissions: 我的最近递交记录
@@ -561,7 +561,7 @@ No problem.: 没有题目。
 No solutions so far...: 目前还没有题解...
 No Submissions: 没有递交
 No testdata at current.: 暂无测试数据。
-No user is allowed to join this domain: 没有用户可以自助加入此域
+No user is allowed to join this domain: 没有用户可以自助加入该班级
 no_translation_warn: ''
 None: 无
 Not Attended: 未参加
@@ -754,7 +754,7 @@ Select Category: 选择标签
 Select User: 选择用户
 Selected categories: 已选标签
 Selected roles have been deleted.: 所选角色已删除。
-Selected users have been removed from the domain.: 所选用户已从此域中移除。
+Selected users have been removed from the domain.: 所选用户已从该班级中移除。
 Send Broadcast Message: 发送公告
 Send Clarification Request: 提问
 Send Code after acceptance: 通过题目后发送源代码
@@ -770,7 +770,7 @@ Set Roles for selected users: 为所选用户设置角色
 setting_basic: 基础设置
 setting_customize: 个性化
 setting_display: 显示偏好
-setting_domain: 域设置
+setting_domain: 班级设置
 setting_file: 存储桶设置
 setting_info_domain: 个人信息
 setting_info: 个人信息
@@ -780,7 +780,7 @@ setting_session: Session 设置
 setting_smtp: SMTP 设置
 setting_usage: 使用偏好
 Settings: 设置
-Share problem with domain (* for any): 允许引用该域题目的域（* 表示所有域均允许）
+Share problem with domain (* for any): 允许引用该班级题目的班级（* 表示所有班级均允许）
 Share: 分享
 She: 她
 Show all tags: 显示所有标签
@@ -836,13 +836,13 @@ Testdata Config: 测试数据配置
 Text: 文本
 The discussion is locked, you can not reply anymore.: 此讨论已经锁定，您不能再回复。
 The homework's deadline is due but in extension. You can still submit for this problem but your score will be penalized.: 作业已超过截止时间，但仍在延期时间内。您递交题目将无法获得全部分数。
-The invitation code to enter to successfully join the domain. You can only use letters and numbers in the code and it should not be longer than 64 characters.: 加入此域的邀请码。您只能使用字母和数字，并且不能长于 64 个字符。
+The invitation code to enter to successfully join the domain. You can only use letters and numbers in the code and it should not be longer than 64 characters.: 加入该班级的邀请码。您只能使用字母和数字，并且不能长于 64 个字符。
 The invitation code you provided is invalid.: 您提供的邀请码无效。
-The link is either invalid or expired.: 加域链接无效或已过期。
+The link is either invalid or expired.: 班级邀请链接无效或已过期。
 The link will be expired at {0}: 链接将于 {0} 过期
-The role to assign when user joining the domain.: 用户加入此域时分配的角色。
+The role to assign when user joining the domain.: 用户加入该班级时分配的角色。
 The uploaded file is too long.: 上传的文件太长。
-The user is already a member of the domain.: 该用户已是域的成员。
+The user is already a member of the domain.: 该用户已是班级的成员。
 The user is too lazy to leave something here...: 该用户太懒，这里啥也没写 (´・ω・｀)
 theme: 主题
 There are no contests...: 没有比赛…
@@ -909,9 +909,9 @@ Use average of above: 使用上面的平均值
 User {0} already exists.: 用户 {0} 已存在。
 User {0} mentioned you in {1:link}: 用户 {0} 在 {1:link} 中提到了你。
 User {0} not found.: 用户 {0} 不存在。
-User can join this domain by visiting the following URL: 用户可以访问此链接来加入此域
+User can join this domain by visiting the following URL: 用户可以访问此链接来加入该班级
 User ID: 用户 ID
-User will no longer be allowed to join the domain after expiration.: 过期后，用户将不能加入此域。
+User will no longer be allowed to join the domain after expiration.: 过期后，用户将不能加入该班级。
 user_detail: 用户
 user_login: 登录
 user_logout: 登出
@@ -923,10 +923,10 @@ User-defined role: 用户定义的角色
 User: 用户
 Username / UID: 用户名或 UID
 Username: 用户名
-Users with those roles will be removed from the domain.: 拥有这些角色的用户将从此域中移除。
+Users with those roles will be removed from the domain.: 拥有这些角色的用户将从该班级中移除。
 Users: 用户
 Using your {0} universal account: 使用您的 {0} 通用账户
-Valid for registered users who are not members of the domain: 对域外注册用户有效
+Valid for registered users who are not members of the domain: 对尚未加入该班级的注册用户有效
 Valid for visitors: 对未登录的游客有效
 Verify register email: 注册需邮件验证
 Version: 版本
@@ -937,7 +937,7 @@ View Contest: 查看比赛
 View contests: 查看比赛
 View Details: 查看详情
 View discussions: 查看讨论
-View domain user private info: 显示域中用户的私有信息
+View domain user private info: 显示班级中用户的私有信息
 View hidden contest submission status and scoreboard: 查看隐藏的比赛递交状态和成绩表
 View hidden homework submission status and scoreboard: 查看隐藏的作业递交状态和成绩表
 View hidden problems: 查看隐藏的题目
@@ -953,7 +953,7 @@ View problem solutions: 查看题解
 View Problem: 查看题目
 View problems: 查看题目
 View ranking: 查看排名
-View this domain: 查看此域
+View this domain: 查看该班级
 View training plans: 查看训练计划
 View: 查看
 Visible to registered users: 对注册用户可见
@@ -964,37 +964,37 @@ We will check code similarity after this contest.: 我们会在赛后检查代�
 WeChat Visibility: 微信可见性
 WeChat: 微信
 Week: 周
-What is domain?: 什么是域?
+What is domain?: 什么是班级？
 What is this?: 这是什么？
-What's domain?: 什么是域？
+What's domain?: 什么是班级？
 What's script?: 什么是脚本？
 What's this?: 这是什么？
 Whether to show tags in the problem list.: 是否在题目列表中显示题目的标签。
 wiki_about: 关于
 Will be used as the domain icon.: 将被用作系统图标。
-With this feature, you can copy problems that you can view from a domain to some other domain. Their title, content, tags and categories will be copied. However, their test data are not copied directly.: 您可以通过这个功能将某域下您能查看的题目复制到其它域中，题目的标题、描述、标签与分类将被复制过来。但是测试数据不会被直接复制。
+With this feature, you can copy problems that you can view from a domain to some other domain. Their title, content, tags and categories will be copied. However, their test data are not copied directly.: 您可以通过这个功能将某班级下您能查看的题目复制到其它班级中，题目的标题、描述、标签与分类将被复制过来。但是测试数据不会被直接复制。
 With this feature, you can import problems that you can view from a site to here. Their title, content, tags and categories will be imported. However, their test data are not copied directly.: 您可以通过这个功能将其他 OJ 的题目导入到本站。题目的标题、题面、标签和分类将会被直接导入，测试数据将会在后台自动导入。
 With this feature, you can import problems that you can view from a site to here. Their title, content, tags and categories will be imported.: 您可以通过这个功能将其他 OJ 的题目导入到本站。题目的标题、题面、标签和分类都将会被自动导入。
 Write Your Comment: 发表您的评论
 Write Your Solution: 发表您的题解
 WYSIWYG: 所见即所得
 Year: 年
-You are banned by the domain moderator.: 您被该域的管理员封禁。
+You are banned by the domain moderator.: 您被该班级的管理员封禁。
 You are not allowed to join domain {0}. {1}: 您无法加入 {0}。{1}
 You can create your own training plans and share them with others.: 您可以创建您自己的训练计划并且与他人分享。
 You cannot submit for this problem because the contest is ended. You can click "Open in Problem Set" to view this problem in normal mode.: 该比赛已结束，您无法在比赛模式下递交该题目。您可以点击“在题库中打开”以普通模式查看和递交本题。
 You cannot submit for this problem because the homework's deadline is due.: 作业已超过截止时间，您无法递交本题目。
-You cannot visit this domain.: 您不能访问此域。
-You don't have the required permission ({0}) in this domain.: 您在该域中无相应权限 ({0})。
+You cannot visit this domain.: 您不能访问该班级。
+You don't have the required permission ({0}) in this domain.: 您在该班级中无相应权限 ({0})。
 You don't have the required privilege.: 您没有相应的特权。
-You don't own any domain and don't have privilege to create domain.: 您不拥有任何域也没有创建域的特权。
-You have been kicked from domain {0} by {1}.: 您已被 {1} 从域 {0} 中移除。
+You don't own any domain and don't have privilege to create domain.: 你还没有自己的班级，也没有创建班级的权限。
+You have been kicked from domain {0} by {1}.: 您已被 {1} 从班级 {0} 中移除。
 You have not submitted any solutions for this problem: 您在该题下没有递交过任何解答
-You have permission to create problems for this domain.: 您有权限为此域创建题目。
-You have uncompleted domain creation operation. You can click "Continue" to finish the creation.: 您有未完成的创建域操作。您可以点击“继续”来完成创建。
+You have permission to create problems for this domain.: 您有权限为该班级创建题目。
+You have uncompleted domain creation operation. You can click "Continue" to finish the creation.: 您有未完成的班级创建操作。您可以点击“继续”来完成创建。
 You haven't attended this contest yet.: 您还没有参加本次比赛。
 You haven't claimed this homework yet.: 您还未认领过该作业。
-You need to enter the invitation code to join the domain.: 您需要输入邀请码来加入此域。
+You need to enter the invitation code to join the domain.: 您需要输入邀请码来加入该班级。
 You're not logged in.: 您没有登录。
 You've already attended this contest.: 您已经参加本次比赛。
 You've already claimed this homework.: 您已认领过该作业。

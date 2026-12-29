@@ -173,6 +173,14 @@ export class TemplateService extends Service {
 
   registry: Record<string, string> = {};
 
+  // The HTTP listener can accept the first request while addon templates are still loading.
+  private loading?: Promise<void>;
+
+  private ensureTemplates() {
+    this.loading ??= this.loadTemplates();
+    return this.loading;
+  }
+
   constructor(public ctx: Context) {
     super(ctx, 'template');
     const that = this;
@@ -182,7 +190,8 @@ export class TemplateService extends Service {
       h.translate = h.translate.bind(h);
       h.url = h.url.bind(h);
       h.ctx = h.ctx.extend({ domain: h.domain });
-      h.renderHTML = ((orig) => function (name: string, args: Record<string, any>) {
+      h.renderHTML = ((orig) => async function (name: string, args: Record<string, any>) {
+        await that.ensureTemplates();
         const s = name.split('.');
         let templateName = `${s[0]}.${h.domain._id}.${s[1]}`;
         if (!that.registry[templateName]) templateName = name;
@@ -257,11 +266,18 @@ export class TemplateService extends Service {
       accept: [],
       asFallback: true,
       priority: 1,
-      render: (name, args, context) => render(name, { ...context, ...args }),
+      render: async (name, args, context) => {
+        await this.ensureTemplates();
+        return render(name, { ...context, ...args });
+      },
     });
   }
 
-  async [Service.init]() {
+  [Service.init]() {
+    return this.ensureTemplates();
+  }
+
+  private async loadTemplates() {
     const pending = Object.values(global.addons);
     const logger = this.ctx.logger('template');
     for (const i of pending) {

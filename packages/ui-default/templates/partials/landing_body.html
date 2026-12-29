@@ -174,14 +174,18 @@
           <h3>学习报告</h3>
           <p>从日报和周报回看提交、通过和改错记录，找到下一步该练什么。</p>
           <div class="axl-ai-preview">复盘示例：<b>今天通过 3 道题</b><br>明天再练一次循环边界。</div>
+          {% if templateExists("partials/coach_identity.html") %}
           <a class="axl-ai-card__link" href="{{ url('user_login', query={redirect: url('ai_coach_reports_page')}) }}">查看学习报告 <svg class="axl-ic"><use href="#axl-i-arrow"/></svg></a>
+          {% endif %}
         </article>
         <article class="axl-ai-card rv">
           <div class="axl-ai-card__top"><span class="axl-ai-card__icon axl-ai-card__icon--mint">03</span><span class="axl-ai-card__num">长期成长记录</span></div>
           <h3>成长页</h3>
           <p>用六维雷达记录成长，看看哪些错已经能在新题里主动避开。</p>
           <div class="axl-ai-preview">循环边界 · 已攻克 ✓<br>数组越界 · 2 题待巩固</div>
+          {% if templateExists("partials/coach_identity.html") %}
           <a class="axl-ai-card__link" href="{{ url('user_login', query={redirect: url('ai_coach_growth')}) }}">看成长档案 <svg class="axl-ic"><use href="#axl-i-arrow"/></svg></a>
+          {% endif %}
         </article>
       </div>
       <div class="axl-trust-strip rv" aria-label="AI 使用原则">

@@ -1,64 +1,49 @@
 {% extends "layout/home_base.html" %}
 {% block home_content %}
-<div class="section">
-  <div class="section__header">
-    <h1 class="section__title">{{ _('My Domains') }}</h1>
-    <div class="section__tools">
-    {% if handler.user.hasPriv(model.builtin.PRIV.PRIV_CREATE_DOMAIN) %}
-      <a class="primary rounded button" href="{{ url('home_domain_create') }}"><span class="icon icon-add"></span> {{ _('Create Domain') }}</a>
-    {% endif %}
-    {% if handler.user.hasPriv(model.builtin.PRIV.PRIV_USER_PROFILE) %}
-      <button class="primary rounded button nojs--hide" id="join-domain-button"><span class="icon icon-add"></span> {{ _('Join Domain') }}</button>
-    {% endif %}
-      <a class="tool-button" href="{{ url('wiki_help', anchor='domain') }}"><span class="icon icon-help"></span> {{ _("What's domain?") }}</a>
+<section class="section ax-classes">
+  <header class="ax-classes__head">
+    <div>
+      <h1>我的班级</h1>
+      <p>进入班级后，可以查看这个班的题目和作业。</p>
     </div>
+    <div class="ax-classes__actions">
+      {% if handler.user.hasPriv(PRIV.PRIV_CREATE_DOMAIN) %}
+        <a class="ax-btn" href="{{ url('home_domain_create') }}">创建班级</a>
+      {% endif %}
+      {% if handler.user.hasPriv(PRIV.PRIV_USER_PROFILE) %}
+        <button type="button" class="ax-btn ax-btn--primary nojs--hide" id="join-domain-button">加入班级</button>
+      {% endif %}
+    </div>
+  </header>
+  {% for ddoc in ddocs %}
+    {% set classId = ddoc._id %}
+    {% set memberRole = role[classId] or 'default' %}
+    <article class="ax-class">
+      <div>
+        <h2 data-star-action="?id={{ classId|urlencode }}" data-star="{{ handler.user.pinnedDomains.includes(classId) }}">
+          {{ ddoc.name }}
+        </h2>
+        <p>班级编号 {{ classId }} · {% if memberRole == 'default' %}成员{% elif memberRole == 'root' %}管理员{% else %}{{ memberRole }}{% endif %}</p>
+      </div>
+      <div class="ax-classes__actions">
+        {% if classId != 'system' and ddoc.owner != handler.user._id %}
+          <form method="post">
+            <input type="hidden" name="operation" value="leave">
+            <input type="hidden" name="id" value="{{ classId }}">
+            <button type="submit" class="link">{{ _('Leave') }}</button>
+          </form>
+        {% endif %}
+        {% if canManage[classId] %}
+          <a href="{{ url('domain_dashboard', domainId=classId) }}">{{ _('Manage') }}</a>
+        {% endif %}
+        <a class="ax-btn" href="{{ url('homepage', domainId=classId) }}">进入班级</a>
+      </div>
+    </article>
+  {% else %}
+    <p class="section__body">还没有加入班级。请向老师索取班级编号。</p>
+  {% endfor %}
+  <div class="section__body">
+    <a class="typo-a" href="{{ url('wiki_help', anchor='domain') }}">怎样加入班级？</a>
   </div>
-  <div class="section__body no-padding">
-    <table class="data-table">
-      <colgroup>
-        <col class="col--icon">
-        <col class="col--name">
-        <col class="col--role">
-        <col class="col--action">
-      </colgroup>
-      <thead>
-        <tr>
-          <th class="col--icon">&nbsp;</th>
-          <th class="col--name">{{ _('Name') }} ({{ _('ID') }})</th>
-          <th class="col--role">{{ _('My Role') }}</th>
-          <th class="col--action">{{ _('Action') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-      {%- for ddoc in ddocs -%}
-        <tr>
-          <td class="col--icon">
-            <img src="{{ avatarUrl(ddoc.avatar, 32) }}" width="32" height="32">
-          </td>
-          {% set _star = handler.user.pinnedDomains.includes(ddoc._id) %}
-          <td class="col--name" data-star-action="?id={{ ddoc['_id'] }}" data-star="{{ _star }}">
-            {{ ddoc['name'] }} ({{ ddoc['_id'] }})
-          </td>
-          <td class="col--role">
-            {{ role[ddoc._id]|default('default') }}
-          </td>
-          <td class="col--action">
-            <a class="typo-a" href="{{ url('homepage', domainId=ddoc['_id']) }}">{{ _('Visit') }}</a>
-          {% if canManage[ddoc['_id']] %}
-            · <a class="typo-a" href="{{ url('domain_dashboard', domainId=ddoc['_id']) }}">{{ _('Manage') }}</a>
-          {% endif %}
-          {% if ddoc['_id'] != 'system' and ddoc['owner'] != handler.user._id %}
-            · <form class="form--inline" method="post">
-              <input type="hidden" name="operation" value="leave">
-              <input type="hidden" name="id" value="{{ ddoc['_id'] }}">
-              <button class="typo-a" type="submit">{{ _('Leave') }}</button>
-            </form>
-          {% endif %}
-          </td>
-        </tr>
-      {%- endfor -%}
-      </tbody>
-    </table>
-  </div>
-</div>
+</section>
 {% endblock %}

@@ -3,132 +3,128 @@
 {% extends "layout/basic.html" %}
 {% block content %}
 {{ set(UiContext, 'udoc', udoc) }}
-<style>
-  .user-profile-bg {
-    background-image: url("{{ udoc.backgroundImage }}"), url("/components/profile/backgrounds/1.jpg");
-  }
-</style>
 <div class="row">
   <div class="medium-9 columns">
-    <div class="section">
-      <div class="profile-header user-profile-bg">
-        <div class="profile-header__content">
-          <div class="media">
-            <div class="media__left">
-              <img src="{{ avatarUrl(udoc.avatar, 120) }}" width="120" height="120" class="large user-profile-avatar">
-            </div>
-            <div class="media__body profile-header__main">
-              <h1>
-                {{ udoc['uname'] }}
-                {% if handler.user.hasPerm(perm.PERM_VIEW_USER_PRIVATE_INFO) and udoc.displayName %}<small>({{ udoc['displayName'] }})</small>{% endif %}
-              </h1>
-              <p>
-                {{ _('UID') }}: {{ udoc['_id'] }},
-                {{ _('Registered at') }} {{ datetimeSpan(udoc['regat'])|safe }},
-                {{ _('last login at') }} {{ datetimeSpan(udoc['loginat'])|safe }},
-              {% if sdoc and sdoc.updateAt %}
-                {{ _('last active at') }} {{ datetimeSpan(sdoc['updateAt'])|safe if Date.now() - sdoc.updateAt.getTime() > 300000 else _('just now') }}.
-              {% else %}
-                {{ _('currently offline') }}.
-              {% endif %}
-              </p>
-              <p>{{ _('Solved {0} problems, RP: {1} (No. {2})').format(udoc.nAccept|default(0), udoc['rp']|default(0.0)|round(2), udoc['rank']|default('?')) }}</p>
-              {% if udoc._id != 1 and not udoc.hasPriv(PRIV.PRIV_USER_PROFILE) %}
-                <p>{{ _('This user was banned.') }}</p>
-              {% endif %}
-              <div class="profile-header__contact-bar">
-              {% if isSelfProfile %}
-                <a class="profile-header__contact-item" href="{{ url('home_settings', category='account') }}" data-tooltip="{{ _('Edit Profile') }}">
-                  <span class="icon icon-edit"></span>
-                </a>
-              {% endif %}
-                <a class="profile-header__contact-item" href="{{ url('home_messages', query={target:udoc._id}) }}" target="_blank" data-tooltip="{{ _('Send Message') }}">
-                  <span class="icon icon-comment--multiple"></span>
-                </a>
-              {% if udoc['mail'] %}
-                <a class="profile-header__contact-item" href="javascript:;" data-copy="{{ udoc['mail'] | base64_encode }}" data-tooltip="{{ _('Copy Email') }}">
-                  <span class="icon icon-mail"></span>
-                </a>
-              {% endif %}
-              {% if udoc['qq'] %}
-                <a class="profile-header__contact-item" href="javascript:;" data-copy="{{ udoc['qq'] | base64_encode }}" data-tooltip="{{ _('Copy QQ Number') }}">
-                  <span class="icon icon-qq"></span>
-                </a>
-              {% endif %}
-              {% if udoc['wechat'] %}
-                <a class="profile-header__contact-item" href="javascript:;" data-copy="{{ udoc['wechat'] | base64_encode }}" data-tooltip="{{ _('Copy WeChat Account') }}">
-                  <span class="icon icon-wechat"></span>
-                </a>
-              {% endif %}
-              {% if udoc.gender and udoc.gender != model.builtin.USER_GENDER_OTHER %}
-                <span
-                  class="profile-header__contact-item"
-                  data-tooltip="{{ model.builtin.USER_GENDER_RANGE[udoc.gender] }}"
-                >
-                  {{ model.builtin.USER_GENDER_ICONS[udoc.gender] }}
-                </span>
-              {% endif %}
-              {% if udoc.hasPriv(PRIV.PRIV_MOD_BADGE) %}
-                <span
-                  class="profile-header__contact-item user-profile-badge badge--su"
-                  data-tooltip="{{ _('{0} is a superuser.').format(_('She' if udoc.gender == 1 else 'He')) }}"
-                >
-                  SU
-                </span>
-              {% elif udoc.hasPerm(perm.PERM_MOD_BADGE) %}
-                <span
-                  class="profile-header__contact-item user-profile-badge badge--mod"
-                  data-tooltip="{{ _('{0} is a moderator of this domain.').format(_('She' if udoc.gender == 1 else 'He')) }}"
-                >
-                  MOD
-                </span>
-              {% endif %}
-              </div>
-            </div>
-          </div>
+    <section class="section ax-profile">
+      {% if udoc.backgroundImage and udoc.backgroundImage != '/components/profile/backgrounds/1.jpg' and udoc.backgroundImage.startsWith('/') and not udoc.backgroundImage.startsWith('//') %}
+        <img class="ax-profile__cover" alt="" referrerpolicy="no-referrer" src="{{ udoc.backgroundImage }}">
+      {% endif %}
+      <header class="ax-profile__identity">
+        <img src="{{ avatarUrl(udoc.avatar, 96) }}" width="88" height="88" alt="">
+        <div>
+          <div class="ax-profile__label">{{ '我的学习名片' if isSelfProfile else '学习名片' }}</div>
+          <h1>{{ udoc.uname }}{% if handler.user.hasPerm(perm.PERM_VIEW_USER_PRIVATE_INFO) and udoc.displayName %} <small>{{ udoc.displayName }}</small>{% endif %}</h1>
+          <span>加入于 {{ datetimeSpan(udoc.regat)|safe }}</span>
         </div>
-      </div>
-      <div class="profile-content">
-        <div class="section__tab-container immersive memo">
-          <ul class="section__tabs">
-            <li class="section__tab-item">
-              <h1 class="section__tab-title">{{ _('Bio') }}</h1>
-              <div class="section__tab-main">
-              {% if not udoc.bio %}
-                {{ nothing.render("This person is lazy and didn't write anything.") }}
-              {% else %}
-                <div class="section__body typo richmedia">
-                  {{ udoc.bio|default('')|markdown|safe }}
-                </div>
-              {% endif %}
+        <div class="ax-profile__actions">
+          {% if isSelfProfile %}
+            <a class="ax-btn ax-btn--primary" href="{{ url('home_settings', category='account') }}">编辑资料</a>
+            <a class="ax-btn" href="{{ url('record_main', query={uidOrName:udoc._id}) }}">我的提交</a>
+          {% else %}
+            <a class="ax-btn" href="{{ url('home_messages', query={target:udoc._id}) }}">发消息</a>
+          {% endif %}
+        </div>
+      </header>
+      <dl class="ax-profile__stats">
+        <div><dt>已通过题目</dt><dd>{{ udoc.nAccept or 0 }}</dd></div>
+        <div><dt>累计提交</dt><dd>{{ udoc.nSubmit or 0 }}</dd></div>
+        <div><dt>题解获赞</dt><dd>{{ udoc.nLiked or 0 }}</dd></div>
+      </dl>
+      <details class="ax-profile__more">
+        <summary>账号与排名</summary>
+        <p>用户编号 {{ udoc._id }} · 积分 {{ udoc.rp|default(0)|round(2) }} · 排名 {{ udoc.rank or '暂无' }}</p>
+        <p>上次登录 {{ datetimeSpan(udoc.loginat)|safe }}{% if sdoc and sdoc.updateAt %} · 最近活跃 {{ datetimeSpan(sdoc.updateAt)|safe }}{% endif %}</p>
+        {% if udoc._id != 1 and not udoc.hasPriv(PRIV.PRIV_USER_PROFILE) %}
+          <p>{{ _('This user was banned.') }}</p>
+        {% endif %}
+        <div class="ax-profile__contact">
+        {% if udoc['mail'] %}
+          <a class="ax-profile__contact-item" href="#" data-copy="{{ udoc['mail'] | base64_encode }}" aria-label="{{ _('Copy Email') }}" data-tooltip="{{ _('Copy Email') }}">
+            <span class="icon icon-mail"></span>
+          </a>
+        {% endif %}
+        {% if udoc['qq'] %}
+          <a class="ax-profile__contact-item" href="#" data-copy="{{ udoc['qq'] | base64_encode }}" aria-label="{{ _('Copy QQ Number') }}" data-tooltip="{{ _('Copy QQ Number') }}">
+            <span class="icon icon-qq"></span>
+          </a>
+        {% endif %}
+        {% if udoc['wechat'] %}
+          <a class="ax-profile__contact-item" href="#" data-copy="{{ udoc['wechat'] | base64_encode }}" aria-label="{{ _('Copy WeChat Account') }}" data-tooltip="{{ _('Copy WeChat Account') }}">
+            <span class="icon icon-wechat"></span>
+          </a>
+        {% endif %}
+        {% if udoc.gender and udoc.gender != model.builtin.USER_GENDER_OTHER %}
+          <span
+            class="ax-profile__contact-item"
+            data-tooltip="{{ model.builtin.USER_GENDER_RANGE[udoc.gender] }}"
+          >
+            {{ model.builtin.USER_GENDER_ICONS[udoc.gender] }}
+          </span>
+        {% endif %}
+        {% if udoc.hasPriv(PRIV.PRIV_MOD_BADGE) %}
+          <span
+            class="ax-profile__contact-item user-profile-badge badge--su"
+            data-tooltip="{{ _('{0} is a superuser.').format(_('She' if udoc.gender == 1 else 'He')) }}"
+          >
+            SU
+          </span>
+        {% elif udoc.hasPerm(perm.PERM_MOD_BADGE) %}
+          <span
+            class="ax-profile__contact-item user-profile-badge badge--mod"
+            data-tooltip="{{ _('{0} is a moderator of this domain.').format(_('She' if udoc.gender == 1 else 'He')) }}"
+          >
+            MOD
+          </span>
+        {% endif %}
+        </div>
+      </details>
+    </section>
+    <div class="section">
+      <div class="section__tab-container memo">
+        <ul class="section__tabs">
+          <li class="section__tab-item">
+            <h1 class="section__tab-title">{{ _('Bio') }}</h1>
+            <div class="section__tab-main">
+            {% if not udoc.bio %}
+              <div class="ax-profile__empty">
+                <b>{{ '想给自己定个小目标吗？' if isSelfProfile else '还没有填写个人简介' }}</b>
+                {% if isSelfProfile %}
+                  <p>在简介里写下想练习的知识点，或下一道想挑战的题。</p>
+                  <a class="ax-btn" href="{{ url('home_settings', category='account', anchor='setting_info') }}">填写简介</a>
+                {% endif %}
               </div>
-            </li>
-            {% if pdocs.length %}
-              <li class="section__tab-item">
-                <h1 class="section__tab-title">{{ _('Accepted Problems') }}</h1>
-                <div class="section__tab-main">
-                  <div class="typo section__body no-media">
-                    {% set _mark = Math.ceil(pdocs.length/4) %}
-                    {% macro col(pdocs) %}
-                      <div class="medium-3 columns"><ul>
-                        {% for pdoc in pdocs %}
-                          <li>{{ problem.render_problem_title(pdoc, show_tags=false, small=true) }}</li>
-                        {% endfor %}
-                      </ul></div>
-                    {% endmacro %}
-                    <div class="row">
-                      {{ col(pdocs.slice(0, _mark)) }}
-                      {{ col(pdocs.slice(_mark, _mark*2)) }}
-                      {{ col(pdocs.slice(_mark*2, _mark*3)) }}
-                      {{ col(pdocs.slice(_mark*3)) }}
-                    </div>
+            {% else %}
+              <div class="section__body typo richmedia">
+                {{ udoc.bio|default('')|markdown|safe }}
+              </div>
+            {% endif %}
+            </div>
+          </li>
+          {% if pdocs.length %}
+            <li class="section__tab-item">
+              <h1 class="section__tab-title">{{ _('Accepted Problems') }}</h1>
+              <div class="section__tab-main">
+                <div class="typo section__body no-media">
+                  {% set _mark = Math.ceil(pdocs.length/4) %}
+                  {% macro col(pdocs) %}
+                    <div class="medium-3 columns"><ul>
+                      {% for pdoc in pdocs %}
+                        <li>{{ problem.render_problem_title(pdoc, show_tags=false, small=true) }}</li>
+                      {% endfor %}
+                    </ul></div>
+                  {% endmacro %}
+                  <div class="row">
+                    {{ col(pdocs.slice(0, _mark)) }}
+                    {{ col(pdocs.slice(_mark, _mark*2)) }}
+                    {{ col(pdocs.slice(_mark*2, _mark*3)) }}
+                    {{ col(pdocs.slice(_mark*3)) }}
                   </div>
                 </div>
-              </li>
-            {% endif %}
-            {% for page in findSubModule('partials/user_detail/') %}{% include page %}{% endfor %}
-          </ul>
-        </div>
+              </div>
+            </li>
+          {% endif %}
+          {% for page in findSubModule('partials/user_detail/') %}{% include page %}{% endfor %}
+        </ul>
       </div>
     </div>
   </div>
@@ -136,30 +132,6 @@
     {% if isSelfProfile %}
       {{ home.render_sidebar() }}
     {% endif %}
-    <div class="section side">
-      <div class="section__body">
-        <div class="balancer sidebar-user-stat">
-          <div class="balancer__body">
-            <div class="numbox">
-              <div class="numbox__num medium">{{ udoc.nSubmit or 0 }}</div>
-              <div class="numbox__text">{{ _('Submitted') }}</div>
-            </div>
-          </div>
-          <div class="balancer__body">
-            <div class="numbox">
-              <div class="numbox__num medium">{{ udoc.nAccept or 0 }}</div>
-              <div class="numbox__text">{{ _('Accepted') }}</div>
-            </div>
-          </div>
-          <div class="balancer__body">
-            <div class="numbox">
-              <div class="numbox__num medium">{{ udoc.nLiked or 0 }}</div>
-              <div class="numbox__text">{{ _('Solutions Liked') }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
     {% if tags.length %}
       <div class="section side">
         <div class="section__header">

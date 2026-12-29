@@ -1,12 +1,13 @@
 {% import "components/sidemenu.html" as sidemenu with context %}
 {% macro render_sidebar() %}
-<div class="section side">
+<nav class="section side ax-account-menu" aria-label="个人中心">
+  <h2>个人中心</h2>
   <ol class="menu">
-    {{ sidemenu.render_item('account--circle', 'user_detail', {uid:handler.user._id}, label='My Profile') }}
+    {{ sidemenu.render_item('account--circle', 'user_detail', {uid:handler.user._id}, label='学习名片') }}
     {{ sidemenu.render_item('comment--multiple', 'home_messages') }}
     <li class="menu__seperator"></li>
-    {{ sidemenu.render_item('web', 'home_settings', {category:'domain'}, label='Domain Settings', menu_item='home_domain') }}
-    {{ sidemenu.render_item('web', 'home_domain', label='My Domains', memu_item='home_domains') }}
+    {{ sidemenu.render_item('web', 'home_settings', {category:'domain'}, label='班级设置', menu_item='home_domain') }}
+    {{ sidemenu.render_item('web', 'home_domain', label='我的班级', menu_item='home_domains') }}
     {% if handler.user.hasPriv(PRIV.PRIV_CREATE_FILE) %}
       <li class="menu__seperator"></li>
       {{ sidemenu.render_item('file', 'home_files', label='My Files') }}
@@ -16,5 +17,5 @@
     {{ sidemenu.render_item('sliders', 'home_settings', {category:'preference'}, label='Preference Settings', menu_item='home_preference')}}
     {{ sidemenu.render_item('security', 'home_security') }}
   </ol>
-</div>
+</nav>
 {% endmacro %}
