@@ -17,7 +17,7 @@ import { Logger } from '../logger';
 import * as builtin from '../model/builtin';
 import { PERM, STATUS } from '../model/builtin';
 import * as contest from '../model/contest';
-import domain from '../model/domain';
+import { projectVerdict } from '../model/verdict-statistics';
 import problem from '../model/problem';
 import record from '../model/record';
 import * as setting from '../model/setting';
@@ -120,25 +120,13 @@ export class JudgeResultCallbackContext {
 
     static async postJudge(rdoc: RecordDoc, context?: JudgeResultCallbackContext) {
         if (rdoc.contest?.toString().startsWith('0'.repeat(23))) return;
-        const accept = rdoc.status === builtin.STATUS.STATUS_ACCEPTED;
         const updated = await problem.updateStatus(rdoc.domainId, rdoc.pid, rdoc.uid, rdoc._id, rdoc.status, rdoc.score);
         if (rdoc.contest) {
             const teamVid = await contest.getTeamVid(rdoc.domainId, rdoc.contest, rdoc.uid);
             await contest.updateStatus(rdoc.domainId, rdoc.contest, teamVid ?? rdoc.uid, rdoc._id, rdoc.pid, rdoc);
-        } else if (accept && updated) await domain.incUserInDomain(rdoc.domainId, rdoc.uid, 'nAccept', 1);
-        const isNormalSubmission = ![
-            STATUS.STATUS_ETC, STATUS.STATUS_HACK_SUCCESSFUL, STATUS.STATUS_HACK_UNSUCCESSFUL,
-            STATUS.STATUS_FORMAT_ERROR, STATUS.STATUS_SYSTEM_ERROR, STATUS.STATUS_CANCELED,
-        ].includes(rdoc.status);
-        const pdoc = (accept && updated)
-            ? await problem.inc(rdoc.domainId, rdoc.pid, 'nAccept', 1)
-            : await problem.get(rdoc.domainId, rdoc.pid, undefined, true);
-        if (pdoc && isNormalSubmission) {
-            await Promise.all([
-                problem.inc(pdoc.domainId, pdoc.docId, `stats.${builtin.STATUS_SHORT_TEXTS[rdoc.status]}`, 1),
-                problem.inc(pdoc.domainId, pdoc.docId, `stats.s${Math.floor(rdoc.score)}`, 1),
-            ]);
         }
+        await projectVerdict(rdoc);
+        const pdoc = await problem.get(rdoc.domainId, rdoc.pid, undefined, true);
         await app.parallel('record/judge', rdoc, updated, pdoc, context);
     }
 

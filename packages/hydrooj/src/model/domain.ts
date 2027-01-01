@@ -278,11 +278,8 @@ class DomainModel {
 
     @ArgMethod
     static async incUserInDomain(domainId: string, uid: number, field: string, n: number = 1) {
-        // @ts-ignore
-        const dudoc = await DomainModel.getDomainUser(domainId, { _id: uid });
-        dudoc[field] = dudoc[field] + n || n;
-        await DomainModel.setUserInDomain(domainId, uid, { [field]: dudoc[field] });
-        return dudoc;
+        await DomainModel.updateUserInDomain(domainId, uid, { $inc: { [field]: n } });
+        return await DomainModel.getDomainUser(domainId, { _id: uid, priv: 0 });
     }
 
     @ArgMethod

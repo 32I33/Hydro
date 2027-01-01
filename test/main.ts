@@ -48,7 +48,7 @@ describe('App', () => {
         await agent.get('/api/user').query({ args: JSON.stringify({ id: uid }), projection: 'uname' })
             .expect(200, { uname: student.uname });
         await t.test('renders account and class settings', async () => {
-            await agent.get('/home/settings/account').expect(200).expect(/ax-account-avatar/);
+            await agent.get('/home/settings/account').expect(200).expect('Content-Type', /html/).expect(/ax-account-avatar/);
             await agent.get('/home/domain').expect(200).expect(/ax-classes/);
         });
         await t.test('only shows personal controls on the student’s own profile', async () => {
@@ -64,6 +64,35 @@ describe('App', () => {
             assert.match(waiting.text, /ax-history-filter" open/);
             assert.match(waiting.text, /option value="0" selected/);
         });
+    });
+
+    it('counts solved problems and current verdicts across replay and rejudging', async () => {
+        const { RecordModel, ProblemModel, DomainModel, UserModel } = require('hydrooj');
+        const { postJudge } = require('../packages/hydrooj/src/handler/judge');
+        const { ObjectId } = require('mongodb');
+        const domainId = 'system';
+        const uid = await UserModel.create('verdict@example.com', 'verdictcheck', 'test-local-only');
+        await ProblemModel.add(domainId, 'P901', 'Verdict sample', 'Example', 1);
+        const pid = (await ProblemModel.get(domainId, 'P901')).docId;
+        const a = new ObjectId();
+        const b = new ObjectId();
+        for (const [id, status, count, raw] of [[a, 1, 1, 1], [b, 1, 1, 2], [b, 2, 1, 1], [a, 2, 0, 0], [a, 1, 1, 1]]) {
+            const row = {
+                domainId, pid, uid, status, score: status === 1 ? 100 : 0, judgeAt: new Date(),
+                lang: 'cc.cc11', code: 'int main(){}', time: 1, memory: 2, testCases: [],
+            };
+            // eslint-disable-next-line no-await-in-loop
+            if (await RecordModel.coll.findOne({ _id: id })) await RecordModel.reset(domainId, id, true);
+            await RecordModel.coll.updateOne({ _id: id }, { $set: row }, { upsert: true });
+            const record = await RecordModel.coll.findOne({ _id: id });
+            await postJudge(record);
+            await postJudge(record);
+            const problem = await ProblemModel.get(domainId, pid);
+            assert.equal(problem.nAccept, count);
+            assert.equal(problem.stats.AC || 0, raw);
+            assert.equal((await DomainModel.collUser.findOne({ domainId, uid })).nAccept, count);
+            assert.equal((await ProblemModel.getStatus(domainId, pid, uid)).status, count ? 1 : 2);
+        }
     });
 
     const results: Record<string, autocannon.Result> = {};
